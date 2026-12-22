@@ -187,6 +187,8 @@
     .badge.normal { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .badge.watch { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
     .badge.critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .badge.dna { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .badge.matched { background: rgba(45, 212, 191, 0.24); color: #5eead4; }
 
     .grid-2 {
       display: grid;
@@ -367,7 +369,139 @@
       font-size: 0.8rem;
       margin-top: 24px;
     }
+  
+    .map-mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 13, 27, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.78rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #cbd5e1;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .zone-hotspot {
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .zone-hotspot:hover {
+      opacity: 0.92;
+    }
+
+    .zone-readout {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+  
+    #nepalLeafletMap {
+      width: 100%;
+      height: 310px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: #070e1d;
+      z-index: 1;
+    }
+
+    .leaflet-container {
+      background: #091326 !important;
+      font-family: inherit;
+    }
+    .leaflet-tile-pane { filter: brightness(0.68) contrast(1.12) saturate(0.8); }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+  
+    .radar-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 13, 27, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .time-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .slot-btn {
+      padding: 4px 7px;
+      font-size: 0.74rem;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      color: #cbd5e1;
+    }
+
+    .slot-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    button.anim-btn {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      border-radius: 7px;
+      background: #0284c7;
+      border: 1px solid #38bdf8;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.anim-btn.playing {
+      background: #0d9488;
+      border-color: #2dd4bf;
+    }
+
   </style>
+
 </head>
 <body>
   <div class="container">
@@ -446,27 +580,48 @@
 
       <section class="card">
         <div class="card-header">
-          <h2 id="mapHeading">Basin &amp; Monitoring Station Map</h2>
+          <h2 id="mapHeading">Whole Nepal Map — Basins, Elevation &amp; Flood Risk</h2>
           <span id="stationCoords" class="muted">27.7172° N, 85.3240° E</span>
         </div>
-        <svg id="basinMap" class="map-svg" viewBox="0 0 520 260" role="img" aria-label="River basin and station schematic map">
+
+        <div class="map-mode-row">
+          <div class="tabs" id="mapLayerTabs" style="margin-bottom: 0;">
+            <button class="tab-btn active" data-map-layer="risk" type="button">Flood-Risk Color Map</button>
+            <button class="tab-btn" data-map-layer="elevation" type="button">Nepal Elevation Map</button>
+            <button class="tab-btn" data-map-layer="watershed" type="button">Watershed &amp; Hazard Map</button>
+            <button class="tab-btn" data-map-layer="rainfall" type="button">Rainfall Journey</button>
+          </div>
+          <span id="mapLayerBadge" class="badge watch">Whole Nepal · 6-Tier Risk</span>
+        </div>
+
+        <div id="rainfallTimelineBar" class="radar-bar" style="display: none;">
+          <div class="time-slots" id="rainTimeSlots"></div>
+          <button id="rainAnimateBtn" class="anim-btn" type="button">Animate</button>
+        </div>
+
+        <svg id="basinDiagramSvg" class="map-svg" viewBox="0 0 600 230" role="img" aria-label="Basin and monitoring station schematic map">
           <defs>
             <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
-              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.7" />
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="55%" stop-color="#2dd4bf" />
+              <stop offset="100%" stop-color="#22c55e" />
             </linearGradient>
           </defs>
-          <rect x="0" y="0" width="520" height="260" fill="#070e1d" />
-          <path d="M 30 45 Q 165 65 245 125 T 490 215" fill="none" stroke="url(#riverGrad)" stroke-width="8" stroke-linecap="round" />
-          <path d="M 110 210 Q 190 165 245 125" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" />
-          <circle id="mapStationDot" cx="245" cy="125" r="10" fill="#22c55e" stroke="#f8fafc" stroke-width="2.5" />
-          <text id="mapStationLabel" x="262" y="120" fill="#f8fafc" font-size="13" font-weight="700">Bagmati Gauge</text>
-          <text id="mapSubLabel" x="262" y="138" fill="#94a3b8" font-size="11">Upper &amp; Lower Reach Telemetry</text>
-          <circle cx="95" cy="70" r="5" fill="#38bdf8" />
-          <text x="105" y="74" fill="#cbd5e1" font-size="11">Upstream Rain</text>
-          <circle cx="415" cy="185" r="5" fill="#2dd4bf" />
-          <text x="330" y="202" fill="#cbd5e1" font-size="11">Downstream Floodplain</text>
+          <rect x="0" y="0" width="600" height="230" fill="#070e1d" />
+          <path id="riverMainPath" d="M 45 48 C 175 68, 235 102, 295 122 C 365 144, 455 162, 555 184"
+                fill="none" stroke="url(#riverGrad)" stroke-width="6" stroke-linecap="round" />
+          <path id="tributaryPath" d="M 120 182 C 185 156, 240 136, 295 122"
+                fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="7 5" stroke-linecap="round" />
+          <circle cx="155" cy="72" r="5" fill="#38bdf8" />
+          <text id="upstreamLabel" x="166" y="76" fill="#7dd3fc" font-size="13" font-weight="600">Upstream Rain</text>
+          <circle id="gaugeDot" cx="295" cy="122" r="10" fill="#0f172a" stroke="#22c55e" stroke-width="3.5" />
+          <text id="gaugeTitle" x="313" y="114" fill="#f8fafc" font-size="14" font-weight="700">Bagmati Gauge</text>
+          <text id="gaugeSub" x="313" y="132" fill="#2dd4bf" font-size="11.5" font-weight="600">Kathmandu Valley &amp; Lalitpur Reach</text>
+          <circle id="downstreamDot" cx="468" cy="165" r="5" fill="#22c55e" />
+          <text id="downstreamLabel" x="380" y="156" fill="#86efac" font-size="12" font-weight="600">Downstream Floodplain</text>
         </svg>
+        <div id="mapLegend" class="map-legend"></div>
+        <div id="mapZoneInfo" class="zone-readout">Showing basin reach, upstream rain gauge, and downstream floodplain.</div>
 
         <div style="margin-top: 14px;">
           <div class="card-header" style="margin-bottom: 6px;">
@@ -490,6 +645,8 @@
         <button class="tab-btn" data-resp-tab="rescue" type="button">3. Rescue Dashboard</button>
         <button class="tab-btn" data-resp-tab="shelters" type="button">4. Safe Shelter Finder</button>
         <button class="tab-btn" data-resp-tab="medical" type="button">5. Medical Help</button>
+        <button class="tab-btn" data-resp-tab="dna" type="button">6. DNA Registration</button>
+        <button class="tab-btn" data-resp-tab="matched" type="button">7. Matched Registration</button>
       </div>
 
       <div id="respFormPanel">
@@ -503,12 +660,20 @@
             </select>
           </div>
           <div>
+            <label for="reqPersonName">Person's Name (Affected / Missing)</label>
+            <input id="reqPersonName" type="text" placeholder="e.g., Sita Tamang" required />
+          </div>
+          <div>
+            <label for="reqContact">Contact Number / Alternate Contact</label>
+            <input id="reqContact" type="tel" placeholder="e.g., +977-98XXXXXXXX" required />
+          </div>
+          <div>
             <label for="reqLocation">Location / Ward / Landmark</label>
             <input id="reqLocation" type="text" placeholder="e.g., Balkhu / Lalitpur Ward 4" required />
           </div>
           <div>
-            <label for="reqPeople">People Affected / Details</label>
-            <input id="reqPeople" type="text" placeholder="e.g., 4 people, rising water near bridge" required />
+            <label for="reqPeople">People Affected / Age &amp; Condition</label>
+            <input id="reqPeople" type="text" placeholder="e.g., 4 people, age 28, rising water near bridge" required />
           </div>
           <div>
             <label for="reqNeed">Assistance Needed</label>
@@ -535,6 +700,63 @@
 
       <div id="shelterPanel" style="display: none; margin-top: 12px;">
         <div id="shelterList" class="list-stack"></div>
+      </div>
+
+      <div id="dnaPanel" style="display: none; margin-top: 12px;">
+        <form id="dnaForm" class="form-grid">
+          <div>
+            <label for="dnaRole">Registration Type</label>
+            <select id="dnaRole">
+              <option value="Missing Person DNA">Missing Person DNA Sample</option>
+              <option value="Unidentified / Recovered DNA">Unidentified / Recovered DNA Sample</option>
+              <option value="Kin / Family Reference DNA">Kin / Family Reference DNA</option>
+            </select>
+          </div>
+          <div>
+            <label for="dnaSampleCode">Sample / Kit ID</label>
+            <input id="dnaSampleCode" type="text" placeholder="e.g., DNA-NPL-1042" required />
+          </div>
+          <div>
+            <label for="dnaSubjectName">Name / Identifier</label>
+            <input id="dnaSubjectName" type="text" placeholder="e.g., Unknown Adult / Hari Prasad" required />
+          </div>
+          <div>
+            <label for="dnaRelation">Kinship / Relative Link (Optional)</label>
+            <input id="dnaRelation" type="text" placeholder="e.g., Son of Ram Bahadur" />
+          </div>
+          <div>
+            <label for="dnaLocation">Collection Location / Ward / Basin</label>
+            <input id="dnaLocation" type="text" placeholder="e.g., Balkhu / Lalitpur Ward 4" required />
+          </div>
+          <div>
+            <label for="dnaMarkerSummary">DNA / Physical / Forensic Notes</label>
+            <input id="dnaMarkerSummary" type="text" placeholder="e.g., Buccal swab, age ~30, blue jacket" required />
+          </div>
+          <div class="full-span" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <button type="submit" class="primary">Register DNA Record</button>
+            <span class="muted">Checks against existing DNA records and logs potential matches.</span>
+          </div>
+        </form>
+
+        <div id="dnaStatusBox" class="triage-box">
+          <strong>DNA &amp; Match Registry:</strong> Register samples or kin profiles here. Automatic matching checks shared names, locations, kinship links, or sample IDs and records entries in <strong>Matched Registration</strong>.
+        </div>
+
+        <div style="margin-top: 12px;">
+          <div class="card-header" style="margin-bottom: 6px;">
+            <h3 style="font-size: 0.95rem;">Registered DNA Records</h3>
+            <span class="muted" id="dnaCountLabel">0 registered</span>
+          </div>
+          <div id="dnaList" class="list-stack"></div>
+        </div>
+      </div>
+
+      <div id="matchedPanel" style="display: none; margin-top: 12px;">
+        <div class="card-header" style="margin-bottom: 6px;">
+          <h3 style="font-size: 0.95rem;">Matched DNA &amp; Case Registrations</h3>
+          <span class="muted" id="matchedCountLabel">0 matched</span>
+        </div>
+        <div id="matchedList" class="list-stack"></div>
       </div>
     </section>
 
@@ -687,7 +909,9 @@
       requests: "floodforge_requests_v1",
       nature: "floodforge_nature_v1",
       safety: "floodforge_family_safe_v1",
-      surge: "floodforge_surge_state_v1"
+      surge: "floodforge_surge_state_v1",
+      dna: "floodforge_dna_v1",
+      matched: "floodforge_matched_v1"
     };
 
     const state = {
@@ -699,6 +923,8 @@
       siren: { active: false, mode: "off", updatedAt: 0 },
       requests: [],
       nature: [],
+      dna: [],
+      matched: [],
       familySafe: true,
       audioCtx: null,
       sirenTimer: null,
@@ -815,6 +1041,14 @@
           state.lastSurgeLevel = g.level;
         }
       } catch (_) {}
+      try {
+        const d = JSON.parse(localStorage.getItem(STORAGE_KEYS.dna) || "null");
+        if (Array.isArray(d)) state.dna = d;
+      } catch (_) {}
+      try {
+        const m = JSON.parse(localStorage.getItem(STORAGE_KEYS.matched) || "null");
+        if (Array.isArray(m)) state.matched = m;
+      } catch (_) {}
     }
 
     function saveLocalState() {
@@ -823,6 +1057,8 @@
         localStorage.setItem(STORAGE_KEYS.nature, JSON.stringify(state.nature));
         localStorage.setItem(STORAGE_KEYS.safety, String(state.familySafe));
         localStorage.setItem(STORAGE_KEYS.surge, JSON.stringify(state.surge));
+        localStorage.setItem(STORAGE_KEYS.dna, JSON.stringify(state.dna));
+        localStorage.setItem(STORAGE_KEYS.matched, JSON.stringify(state.matched));
       } catch (_) {}
     }
 
@@ -849,11 +1085,13 @@
         return;
       }
       try {
-        const [surgeRes, reqRes, natRes, sirenRes] = await Promise.all([
+        const [surgeRes, reqRes, natRes, sirenRes, dnaRes, matchedRes] = await Promise.all([
           fetch(`${FIREBASE_DB_URL}/surge.json`),
           fetch(`${FIREBASE_DB_URL}/requests.json`),
           fetch(`${FIREBASE_DB_URL}/nature.json`),
-          fetch(`${FIREBASE_DB_URL}/siren.json`)
+          fetch(`${FIREBASE_DB_URL}/siren.json`),
+          fetch(`${FIREBASE_DB_URL}/dna.json`),
+          fetch(`${FIREBASE_DB_URL}/matched.json`)
         ]);
         if (surgeRes.ok) {
           const sData = await surgeRes.json();
@@ -902,6 +1140,26 @@
             state.siren = { active: false, mode: "off", updatedAt: 0 };
           }
         }
+        if (dnaRes.ok) {
+          const dData = await dnaRes.json();
+          if (Array.isArray(dData)) {
+            state.dna = dData;
+            saveLocalState();
+          } else if (dData && typeof dData === "object") {
+            state.dna = Object.values(dData);
+            saveLocalState();
+          }
+        }
+        if (matchedRes.ok) {
+          const mData = await matchedRes.json();
+          if (Array.isArray(mData)) {
+            state.matched = mData;
+            saveLocalState();
+          } else if (mData && typeof mData === "object") {
+            state.matched = Object.values(mData);
+            saveLocalState();
+          }
+        }
         indicator.textContent = "Realtime Sync: Connected";
       } catch (_) {
         indicator.textContent = "Realtime Sync: Local Fallback";
@@ -913,6 +1171,8 @@
       renderAlertBanner();
       renderRequests();
       renderNature();
+      renderDnaRecords();
+      renderMatchedRecords();
       syncRemoteSirenPlayback();
     }
 
@@ -983,11 +1243,7 @@
     async function fetchWeather() {
       const b = BASINS[state.basin];
       document.getElementById("stationCoords").textContent = b.coordsText;
-      document.getElementById("mapStationLabel").textContent = b.station;
-      document.getElementById("mapSubLabel").textContent = b.subLabel;
-
-      const dot = document.getElementById("mapStationDot");
-      dot.setAttribute("fill", state.surge.level === "critical" ? "#ef4444" : state.surge.level === "watch" ? "#f59e0b" : "#22c55e");
+      renderMapLayer();
 
       try {
         const url = `https://api.open-meteo.com/v1/forecast?latitude=${b.lat}&longitude=${b.lon}&current=temperature_2m,precipitation,wind_speed_10m&daily=precipitation_sum,temperature_2m_max&timezone=auto`;
@@ -1113,8 +1369,8 @@
         <div class="item-row">
           <div>
             <span class="badge ${r.category === "SOS" ? "critical" : "watch"}">${r.category}</span>
-            <strong style="margin-left: 6px;">${r.location}</strong>
-            <div class="muted">${r.people} · Need: ${r.need}</div>
+            <strong style="margin-left: 6px;">${r.personName ? `${r.personName} · ` : ""}${r.location}</strong>
+            <div class="muted">${r.contact ? `Contact: ${r.contact} · ` : ""}${r.people} · Need: ${r.need}</div>
             <div style="font-size: 0.78rem; color: #5eead4; margin-top: 2px;">AI Tags: ${(r.aiTags || []).join(", ")}</div>
           </div>
           <span class="badge normal">${r.status || "Pending Triage"}</span>
@@ -1211,14 +1467,28 @@
         const catSelect = document.getElementById("reqCategory");
         const shelterPanel = document.getElementById("shelterPanel");
         const formPanel = document.getElementById("respFormPanel");
+        const dashPanel = document.getElementById("respDashboardPanel");
+        const dnaPanel = document.getElementById("dnaPanel");
+        const matchedPanel = document.getElementById("matchedPanel");
+
+        shelterPanel.style.display = "none";
+        formPanel.style.display = "none";
+        dashPanel.style.display = "none";
+        dnaPanel.style.display = "none";
+        matchedPanel.style.display = "none";
 
         if (tab === "shelters") {
           shelterPanel.style.display = "block";
-          formPanel.style.display = "none";
           renderShelters();
+        } else if (tab === "dna") {
+          dnaPanel.style.display = "block";
+          renderDnaRecords();
+        } else if (tab === "matched") {
+          matchedPanel.style.display = "block";
+          renderMatchedRecords();
         } else {
-          shelterPanel.style.display = "none";
           formPanel.style.display = "block";
+          dashPanel.style.display = "block";
           if (tab === "sos") catSelect.value = "SOS";
           if (tab === "missing") catSelect.value = "Missing Person";
           if (tab === "medical") catSelect.value = "Medical";
@@ -1226,22 +1496,191 @@
       });
     });
 
+    function normalizeToken(val) {
+      return (val || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function findDnaMatches(record) {
+      const matches = [];
+      const recName = normalizeToken(record.subjectName);
+      const recLoc = normalizeToken(record.location);
+      const recRel = normalizeToken(record.relation);
+      const recCode = normalizeToken(record.sampleCode);
+
+      state.dna.forEach(existing => {
+        if (!existing || existing.id === record.id) return;
+        const exName = normalizeToken(existing.subjectName);
+        const exLoc = normalizeToken(existing.location);
+        const exRel = normalizeToken(existing.relation);
+        const exCode = normalizeToken(existing.sampleCode);
+
+        const reasons = [];
+        if (recCode && exCode && recCode === exCode) reasons.push("Sample ID match");
+        if (recName && exName && (recName === exName || recName.includes(exName) || exName.includes(recName))) {
+          reasons.push("Name / identifier match");
+        }
+        if (recRel && exName && (recRel.includes(exName) || exName.includes(recRel))) {
+          reasons.push("Kinship link match");
+        }
+        if (recLoc && exLoc && recLoc === exLoc && existing.role !== record.role) {
+          reasons.push("Same location & complementary role");
+        }
+
+        if (reasons.length > 0) {
+          matches.push({
+            id: `${record.id}-${existing.id}`,
+            primaryRecord: record,
+            matchedRecord: existing,
+            reasons,
+            status: "Matched — Pending Verification",
+            matchedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      });
+
+      state.requests.forEach(reqItem => {
+        const reqName = normalizeToken(reqItem.personName);
+        const reqLoc = normalizeToken(reqItem.location);
+        const reasons = [];
+        if (recName && reqName && (recName === reqName || recName.includes(reqName) || reqName.includes(recName))) {
+          reasons.push(`Matches ${reqItem.category} report name`);
+        }
+        if (recLoc && reqLoc && recLoc === reqLoc && reqItem.category === "Missing Person") {
+          reasons.push("Matches Missing Person location");
+        }
+        if (reasons.length > 0) {
+          matches.push({
+            id: `${record.id}-req-${reqItem.id}`,
+            primaryRecord: record,
+            matchedRecord: {
+              role: reqItem.category,
+              sampleCode: `REQ-${reqItem.id}`,
+              subjectName: reqItem.personName || "Reported Person",
+              location: reqItem.location,
+              notes: reqItem.need
+            },
+            reasons,
+            status: "Case Link — Pending Verification",
+            matchedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      });
+
+      return matches;
+    }
+
+    function renderDnaRecords() {
+      const list = document.getElementById("dnaList");
+      const countLabel = document.getElementById("dnaCountLabel");
+      if (!list || !countLabel) return;
+      countLabel.textContent = `${state.dna.length} registered`;
+
+      if (!state.dna.length) {
+        list.innerHTML = `<div class="muted">No DNA records registered yet. Add a missing person, recovered/unidentified, or kin reference sample above.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.dna.map(d => `
+        <div class="item-row">
+          <div>
+            <span class="badge dna">${d.role}</span>
+            <strong style="margin-left: 6px;">${d.sampleCode} · ${d.subjectName}</strong>
+            <div class="muted">Location: ${d.location}${d.relation ? ` · Kinship: ${d.relation}` : ""}</div>
+            <div style="font-size: 0.78rem; color: #7dd3fc; margin-top: 2px;">Notes: ${d.notes}</div>
+          </div>
+          <span class="muted">${d.time || ""}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderMatchedRecords() {
+      const list = document.getElementById("matchedList");
+      const countLabel = document.getElementById("matchedCountLabel");
+      if (!list || !countLabel) return;
+      countLabel.textContent = `${state.matched.length} matched`;
+
+      if (!state.matched.length) {
+        list.innerHTML = `<div class="muted">No matched DNA or case registrations yet. When a registered DNA profile matches another sample or report, it appears here for verification.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.matched.map(m => `
+        <div class="item-row">
+          <div>
+            <span class="badge matched">MATCHED</span>
+            <strong style="margin-left: 6px;">${m.primaryRecord.sampleCode} (${m.primaryRecord.subjectName}) ↔ ${m.matchedRecord.sampleCode} (${m.matchedRecord.subjectName})</strong>
+            <div class="muted">Reasons: ${(m.reasons || []).join(" · ")}</div>
+            <div style="font-size: 0.78rem; color: #5eead4; margin-top: 2px;">Location: ${m.primaryRecord.location} · ${m.matchedAt || ""}</div>
+          </div>
+          <span class="badge watch">${m.status || "Pending Verification"}</span>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("dnaForm")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const role = document.getElementById("dnaRole").value;
+      const sampleCode = document.getElementById("dnaSampleCode").value.trim();
+      const subjectName = document.getElementById("dnaSubjectName").value.trim();
+      const relation = document.getElementById("dnaRelation").value.trim();
+      const location = document.getElementById("dnaLocation").value.trim();
+      const notes = document.getElementById("dnaMarkerSummary").value.trim();
+      if (!sampleCode || !subjectName || !location || !notes) return;
+
+      const record = {
+        id: Date.now(),
+        role,
+        sampleCode,
+        subjectName,
+        relation,
+        location,
+        notes,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+
+      const foundMatches = findDnaMatches(record);
+      state.dna.unshift(record);
+
+      if (foundMatches.length > 0) {
+        state.matched.unshift(...foundMatches);
+        document.getElementById("dnaStatusBox").innerHTML = `
+          <strong>DNA &amp; Match Registry:</strong> Registered <strong>${sampleCode}</strong> (${subjectName}) and found <strong>${foundMatches.length}</strong> potential match(es). View details in <strong>7. Matched Registration</strong>.
+        `;
+      } else {
+        document.getElementById("dnaStatusBox").innerHTML = `
+          <strong>DNA &amp; Match Registry:</strong> Registered <strong>${sampleCode}</strong> (${subjectName}) under <em>${role}</em>. No immediate match yet; will cross-check future registrations.
+        `;
+      }
+
+      e.target.reset();
+      renderDnaRecords();
+      renderMatchedRecords();
+      await syncFirebasePush("dna", state.dna);
+      if (foundMatches.length > 0) {
+        await syncFirebasePush("matched", state.matched);
+      }
+    });
+
     document.getElementById("emergencyForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const category = document.getElementById("reqCategory").value;
+      const personName = document.getElementById("reqPersonName").value.trim();
+      const contact = document.getElementById("reqContact").value.trim();
       const location = document.getElementById("reqLocation").value.trim();
       const people = document.getElementById("reqPeople").value.trim();
       const need = document.getElementById("reqNeed").value.trim();
-      if (!location || !people || !need) return;
+      if (!personName || !contact || !location || !people || !need) return;
 
-      const aiTags = categorizeHumanNeed(`${category} ${people} ${need}`);
+      const aiTags = categorizeHumanNeed(`${category} ${personName} ${contact} ${people} ${need}`);
       document.getElementById("humanAiResult").innerHTML = `
-        <strong>AI Human Impact Analyzer:</strong> Categorized <em>${category}</em> at <strong>${location}</strong> into priority tags: <strong>${aiTags.join(" / ")}</strong>.
+        <strong>AI Human Impact Analyzer:</strong> Categorized <em>${category}</em> for <strong>${personName}</strong> (${contact}) at <strong>${location}</strong> into priority tags: <strong>${aiTags.join(" / ")}</strong>.
       `;
 
       state.requests.unshift({
         id: Date.now(),
         category,
+        personName,
+        contact,
         location,
         people,
         need,
@@ -1286,12 +1725,177 @@
       await syncFirebasePush("nature", state.nature);
     });
 
+
+    const MAP_ZONES = {
+      risk: {
+        title: "Flood-Risk Color System",
+        legend: [
+          { color: "#16a34a", label: "Green — Low risk (Normal conditions)" },
+          { color: "#eab308", label: "Yellow — Moderate risk (Be alert and monitor updates)" },
+          { color: "#f97316", label: "Orange — High risk (Prepare for possible flooding)" },
+          { color: "#dc2626", label: "Red — Very high risk (Follow official warnings and safety instructions)" },
+          { color: "#7f1d1d", label: "Dark red — Severe / critical (Urgent attention required when confirmed by authorities)" },
+          { color: "#64748b", label: "Grey — No data (Information unavailable or not updated)" }
+        ]
+      },
+      elevation: {
+        title: "Nepal Elevation Profile (0m to 8,000m+)",
+        legend: [
+          { color: "#15803d", label: "0–1,000 m (Terai plains & lower hills)" },
+          { color: "#eab308", label: "1,000–4,000 m (Mid-hills, valleys & upper watersheds)" },
+          { color: "#991b1b", label: "4,000–8,000+ m (High Himalaya & glacial zone)" }
+        ]
+      },
+      watershed: {
+        title: "Watershed & Hazard Map",
+        legend: [
+          { color: "#16a34a", label: "Low (Ridge & upland settlements)" },
+          { color: "#eab308", label: "Moderate / Moderately High (Slopes & feeder tracks)" },
+          { color: "#ef4444", label: "High (River channels, flood corridors & settlements)" },
+          { color: "#38bdf8", label: "Basin stations & river corridor" }
+        ]
+      },
+      rainfall: {
+        title: "Rainfall Journey (Time-Based Radar Cells)",
+        legend: [
+          { color: "#16a34a", label: "Light rain cell (Green)" },
+          { color: "#eab308", label: "Moderate rain cell (Yellow)" },
+          { color: "#dc2626", label: "Heavy rain core (Red)" },
+          { color: "#7e22ce", label: "Intense convective core (Purple)" }
+        ]
+      }
+    };
+
+    let activeMapLayer = "risk";
+    const RAIN_TIME_SLOTS = ["15:30", "15:40", "15:50", "16:00", "16:10", "16:20", "16:30", "16:40", "16:50", "17:00", "17:10"];
+    let rainTimeIndex = 5;
+    let rainAnimTimer = null;
+
+    function getRiskColorForLevel(level) {
+      if (level === "critical") return "#ef4444";
+      if (level === "watch") return "#f59e0b";
+      return "#22c55e";
+    }
+
+    function renderMapLayer() {
+      const b = BASINS[state.basin] || BASINS.bagmati;
+      const legend = document.getElementById("mapLegend");
+      const badge = document.getElementById("mapLayerBadge");
+      const readout = document.getElementById("mapZoneInfo");
+      const info = MAP_ZONES[activeMapLayer] || MAP_ZONES.risk;
+
+      const gaugeTitle = document.getElementById("gaugeTitle");
+      const gaugeSub = document.getElementById("gaugeSub");
+      const gaugeDot = document.getElementById("gaugeDot");
+      const downstreamDot = document.getElementById("downstreamDot");
+
+      if (gaugeTitle) gaugeTitle.textContent = b.station;
+      if (gaugeSub) gaugeSub.textContent = b.subLabel;
+
+      const statusColor = getRiskColorForLevel(state.surge.level);
+      if (gaugeDot) gaugeDot.setAttribute("stroke", statusColor);
+      if (downstreamDot) downstreamDot.setAttribute("fill", statusColor);
+
+      if (badge) {
+        badge.textContent = activeMapLayer === "rainfall"
+          ? `Rainfall Journey · ${RAIN_TIME_SLOTS[rainTimeIndex]}`
+          : activeMapLayer === "elevation"
+            ? `${b.station} · Elevation`
+            : activeMapLayer === "watershed"
+              ? `${b.station} · Watershed`
+              : `${b.station} · 6-Tier Risk`;
+      }
+
+      if (legend) {
+        legend.innerHTML = info.legend.map(item => `
+          <span class="legend-item">
+            <span class="legend-swatch" style="background:${item.color};"></span>
+            <span>${item.label}</span>
+          </span>
+        `).join("");
+      }
+
+      if (readout) {
+        if (activeMapLayer === "rainfall") {
+          readout.textContent = `Rainfall Journey (${RAIN_TIME_SLOTS[rainTimeIndex]}): Tracking upstream rain toward ${b.station} (${b.subLabel}) and downstream floodplain.`;
+        } else if (activeMapLayer === "elevation") {
+          readout.textContent = `Elevation & Reach for ${b.nameEn}: Upstream headwaters feeding ${b.station} down to the floodplain.`;
+        } else if (activeMapLayer === "watershed") {
+          readout.textContent = `Watershed & Hazard View for ${b.nameEn}: Tributary inflow meeting main channel at ${b.station}.`;
+        } else {
+          readout.textContent = `${b.nameEn} (${b.station} — ${b.subLabel}): Upstream rain, main river reach, and downstream floodplain.`;
+        }
+      }
+    }
+
+    function renderRainTimeSlots() {
+      const slotWrap = document.getElementById("rainTimeSlots");
+      if (!slotWrap) return;
+      slotWrap.innerHTML = RAIN_TIME_SLOTS.map((t, i) => `
+        <button type="button" class="slot-btn ${i === rainTimeIndex ? "active" : ""}" data-rain-idx="${i}">${t}</button>
+      `).join("");
+
+      slotWrap.querySelectorAll("[data-rain-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          rainTimeIndex = Number(btn.dataset.rainIdx);
+          renderRainTimeSlots();
+          renderMapLayer();
+        });
+      });
+    }
+
+    function stopRainAnimation() {
+      if (rainAnimTimer) {
+        clearInterval(rainAnimTimer);
+        rainAnimTimer = null;
+      }
+      const animBtn = document.getElementById("rainAnimateBtn");
+      if (animBtn) {
+        animBtn.classList.remove("playing");
+        animBtn.textContent = "Animate";
+      }
+    }
+
+    document.getElementById("rainAnimateBtn")?.addEventListener("click", () => {
+      const animBtn = document.getElementById("rainAnimateBtn");
+      if (rainAnimTimer) {
+        stopRainAnimation();
+        return;
+      }
+      animBtn.classList.add("playing");
+      animBtn.textContent = "Stop";
+      rainAnimTimer = setInterval(() => {
+        rainTimeIndex = (rainTimeIndex + 1) % RAIN_TIME_SLOTS.length;
+        renderRainTimeSlots();
+        renderMapLayer();
+      }, 650);
+    });
+
+    document.querySelectorAll("[data-map-layer]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-map-layer]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMapLayer = btn.dataset.mapLayer;
+        const bar = document.getElementById("rainfallTimelineBar");
+        if (activeMapLayer === "rainfall") {
+          if (bar) bar.style.display = "flex";
+          renderRainTimeSlots();
+        } else {
+          if (bar) bar.style.display = "none";
+          stopRainAnimation();
+        }
+        renderMapLayer();
+      });
+    });
+
     loadLocalState();
     updateFamilySafetyButton();
     renderAlertBanner();
     renderShelters();
     renderRequests();
     renderNature();
+    renderDnaRecords();
+    renderMatchedRecords();
     fetchWeather();
     fetchQuakes();
     pullFirebaseState();
