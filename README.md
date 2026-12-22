@@ -6,7 +6,7 @@
 | **Sachin Mahatara** | Team Flood Forge | Core Platform & Feature Development |
 | **Anjila Sunuwar** | Team Flood Forge | Research, Coordination & Presentation |
 | **Aayush Kumar Singh** | Team Flood Forge | Core Platform & Feature Development |
-| **Drive Link** | [Team Flood Forge | Core Platform & Feature Development](https://drive.google.com/file/d/1A0d17haepuheiN-g1MTxPcdw2XSfDZWd/view?usp=sharing) |
+| **Drive Link** | (https://drive.google.com/file/d/1A0d17haepuheiN-g1MTxPcdw2XSfDZWd/view?usp=sharing) |
 > **Verification Notice:** HimAlert Nepal provides decision-support and situational awareness. Trained responders and official authorities must verify field reports and coordinate real-world rescue and relief operations.
 # HimAlert Nepal — Flood Forge
 Bilingual (**English / Nepali**) disaster early-warning and emergency response platform built by **Team Flood Forge** using **HTML, CSS, and JavaScript**, with assistance from **Gemini**.
