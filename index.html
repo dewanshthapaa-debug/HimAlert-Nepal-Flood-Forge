@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HimAlert Nepal — Flood Forge</title>
+  <title>HimAlert Nepal — Operator Admin Panel</title>
   <style>
     :root {
       --bg-0: #050914;
       --bg-1: #0b1326;
-      --card: rgba(15, 25, 48, 0.78);
-      --card-border: rgba(148, 163, 184, 0.18);
+      --card: rgba(15, 25, 48, 0.82);
+      --card-border: rgba(148, 163, 184, 0.2);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -25,8 +25,8 @@
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.11), transparent 40%),
+        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 88% 18%, rgba(239, 68, 68, 0.12), transparent 42%),
         linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
       color: var(--text);
       min-height: 100vh;
@@ -35,7 +35,7 @@
     }
 
     .container {
-      max-width: 1220px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 18px 16px 0;
     }
@@ -54,18 +54,8 @@
       margin-bottom: 16px;
     }
 
-    .brand h1 {
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand .sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .brand h1 { font-size: 1.3rem; letter-spacing: -0.02em; }
+    .brand .sub { font-size: 0.84rem; color: var(--muted); }
 
     .controls-row {
       display: flex;
@@ -74,19 +64,14 @@
       gap: 8px;
     }
 
-    select, button, input, textarea {
+    select, button, input {
       font-family: inherit;
       color: var(--text);
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--card-border);
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.9rem;
-    }
-
-    select:focus, button:focus, input:focus, textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
     }
 
     button {
@@ -107,74 +92,38 @@
       font-weight: 600;
     }
 
-    button.danger {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+    button.warn-btn {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      font-weight: 600;
     }
 
-    .admin-link {
+    button.crit-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    button.ok-btn {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    .public-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       text-decoration: none;
       font-size: 0.85rem;
-      color: var(--accent-2);
-      border: 1px solid rgba(45, 212, 191, 0.35);
-      background: rgba(45, 212, 191, 0.08);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
       padding: 7px 11px;
       border-radius: 10px;
-    }
-
-    .alert-banner {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-left: 5px solid var(--ok);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .alert-banner.watch { border-left-color: var(--warn); background: rgba(245, 158, 11, 0.09); }
-    .alert-banner.critical { border-left-color: var(--crit); background: rgba(239, 68, 68, 0.12); }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .badge.normal { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .badge.watch { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .badge.critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -186,7 +135,18 @@
       margin-bottom: 16px;
     }
 
-    .grid-2 .card, .grid-3 .card { margin-bottom: 0; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .grid-2 .card { margin-bottom: 0; }
 
     .card-header {
       display: flex;
@@ -197,81 +157,54 @@
       margin-bottom: 12px;
     }
 
-    .card-header h2 {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
+    .card-header h2 { font-size: 1.05rem; }
     .muted { color: var(--muted); font-size: 0.85rem; }
 
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+    .lock-box {
+      max-width: 440px;
+      margin: 48px auto;
+      text-align: center;
+    }
+
+    .lock-box input {
+      width: 100%;
+      margin: 12px 0;
+      text-align: center;
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 8px;
     }
 
-    .metric-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      border-radius: 12px;
-      padding: 10px 12px;
-    }
-
-    .metric-label { font-size: 0.76rem; color: var(--muted); }
-    .metric-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .tab-btn {
-      padding: 6px 11px;
-      font-size: 0.82rem;
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.7);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
     }
 
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.22);
-      border-color: var(--accent);
-      color: #e0f2fe;
-      font-weight: 600;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 640px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-
-    .full-span { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .badge.normal { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge.watch { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
     .list-stack {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 300px;
+      max-height: 340px;
       overflow-y: auto;
     }
 
     .item-row {
-      background: rgba(15, 23, 42, 0.7);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
       border-radius: 12px;
       padding: 10px 12px;
       display: flex;
@@ -280,395 +213,112 @@
       align-items: center;
       gap: 8px;
     }
-
-    .flow-steps {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    @media (max-width: 820px) {
-      .flow-steps { grid-template-columns: 1fr; }
-    }
-
-    .flow-step {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 0.82rem;
-    }
-
-    .flow-step strong { display: block; color: var(--accent); margin-bottom: 3px; }
-
-    svg.chart-svg, svg.map-svg {
-      width: 100%;
-      height: auto;
-      display: block;
-      border-radius: 12px;
-      background: rgba(7, 13, 27, 0.75);
-      border: 1px solid rgba(148, 163, 184, 0.12);
-    }
-
-    .triage-box {
-      background: rgba(13, 148, 136, 0.1);
-      border: 1px solid rgba(45, 212, 191, 0.28);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 10px;
-      font-size: 0.85rem;
-    }
-
-    .safety-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: rgba(34, 197, 94, 0.15);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #bbf7d0;
-    }
-
-    .safety-pill.needs-check {
-      background: rgba(245, 158, 11, 0.15);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: #fde68a;
-    }
-
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.8rem;
-      margin-top: 24px;
-    }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <h1 id="appTitle">HimAlert Nepal — Flood Forge</h1>
-        <div class="sub" id="teamSub">Team Flood Forge · Dewansh Thapa, Sachin Mahatara, Anjila Sunuwar, Aayush Kumar Singh</div>
+        <h1 id="adminTitle">HimAlert Nepal — Operator Admin Panel</h1>
+        <div class="sub">Team Flood Forge · Surge Controls, Siren Simulation &amp; Request Triage</div>
       </div>
       <div class="controls-row">
-        <select id="locationSelect" aria-label="Select River Basin or Valley">
-          <option value="bagmati">Bagmati Basin (Kathmandu / Lalitpur)</option>
-          <option value="koshi">Koshi Basin (Saptakoshi / Sunsari)</option>
-          <option value="narayani">Narayani Basin (Chitwan / Nawalparasi)</option>
-          <option value="karnali">Karnali Basin (Bardiya / Kailali)</option>
-        </select>
-        <button id="langToggle" type="button">नेपाली / EN</button>
-        <a class="admin-link" href="admin.html">Operator Panel (admin.html)</a>
+        <span id="syncStatus" class="muted">Realtime Sync: Connecting...</span>
+        <button id="langBtn" type="button">नेपाली / EN</button>
+        <a class="public-link" href="index.html">Public View (index.html)</a>
       </div>
     </header>
 
-    <section id="alertBanner" class="alert-banner normal">
-      <div>
-        <span id="alertBadge" class="badge normal">NORMAL</span>
-        <strong id="alertHeadline" style="margin-left: 8px;">Basin discharge and weather within normal seasonal range.</strong>
-        <div id="alertDetail" class="muted" style="margin-top: 4px;">Authority: DHM 1155 · Decision-support monitoring active.</div>
-      </div>
-      <div id="syncIndicator" class="muted">Realtime Sync: Connecting...</div>
+    <section id="lockScreen" class="card lock-box">
+      <h2 id="lockHeading">Operator PIN Verification</h2>
+      <p class="muted" style="margin-top: 6px;">Enter the demo operator PIN (<code>1234</code>) to unlock surge controls, siren simulations, and triage actions.</p>
+      <input id="pinInput" type="password" maxlength="8" placeholder="••••" aria-label="Operator PIN" />
+      <button id="unlockBtn" class="primary" style="width: 100%;" type="button">Unlock Operator Console</button>
+      <div id="pinError" class="muted" style="color: #fca5a5; margin-top: 8px; min-height: 20px;"></div>
     </section>
 
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-header">
-          <h2 id="weatherHeading">Live Basin Weather &amp; Discharge</h2>
-          <span id="weatherSource" class="muted">Open-Meteo + Basin Telemetry</span>
-        </div>
-        <div class="metrics-grid">
-          <div class="metric-box">
-            <div class="metric-label" id="lblTemp">Air Temperature</div>
-            <div class="metric-val" id="valTemp">-- °C</div>
+    <main id="adminConsole" style="display: none;">
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header">
+            <h2 id="surgeHeading">Surge Simulation &amp; Alert Level</h2>
+            <span id="currentSurgeBadge" class="badge normal">NORMAL</span>
           </div>
-          <div class="metric-box">
-            <div class="metric-label" id="lblRain">Precipitation</div>
-            <div class="metric-val" id="valRain">-- mm</div>
+          <p class="muted">Updates basin alert severity and syncs to <code>/surge.json</code> in Firebase Realtime Database and <code>localStorage</code>.</p>
+
+          <div class="btn-group" style="margin-top: 12px;">
+            <button id="btnSetNormal" class="ok-btn" type="button">Set Normal</button>
+            <button id="btnSetWatch" class="warn-btn" type="button">Trigger Watch</button>
+            <button id="btnSetCritical" class="crit-btn" type="button">Trigger Critical Surge</button>
           </div>
-          <div class="metric-box">
-            <div class="metric-label" id="lblWind">Wind Speed</div>
-            <div class="metric-val" id="valWind">-- km/h</div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-label" id="lblDischarge">Estimated Discharge</div>
-            <div class="metric-val" id="valDischarge">-- m³/s</div>
-          </div>
-        </div>
-        <div style="margin-top: 12px;">
-          <div class="card-header" style="margin-bottom: 6px;">
-            <span class="muted" id="chartTitle">7-Day Rainfall &amp; Discharge Trend</span>
-            <div>
-              <button id="btnLineView" class="tab-btn active" type="button">Line</button>
-              <button id="btnListView" class="tab-btn" type="button">List</button>
+
+          <div style="margin-top: 12px;">
+            <label for="surgeNoteInput" class="muted" style="display: block; margin-bottom: 4px;">Operator Dispatch Note</label>
+            <div style="display: flex; gap: 8px;">
+              <input id="surgeNoteInput" type="text" style="flex: 1;" placeholder="e.g., High rainfall reported upstream; prepare shelters" />
+              <button id="saveNoteBtn" class="primary" type="button">Sync Note</button>
             </div>
           </div>
-          <div id="trendContainer"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 id="sirenHeading">Web Audio API Siren Simulation</h2>
+            <span id="sirenStateLabel" class="muted">Siren Idle</span>
+          </div>
+          <p class="muted">Synthesizes evacuation and watch tones locally using the browser Web Audio API for operator drills.</p>
+
+          <div class="btn-group" style="margin-top: 12px;">
+            <button id="btnWatchSiren" class="warn-btn" type="button">Play Watch Pulse</button>
+            <button id="btnEvacSiren" class="crit-btn" type="button">Play Evacuation Siren</button>
+            <button id="btnStopSiren" type="button">Stop Siren</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" style="margin-top: 16px;">
+        <div class="card-header">
+          <h2 id="triageHeading">Emergency &amp; Rescue Request Triage</h2>
+          <button id="refreshBtn" type="button">Refresh From Firebase</button>
         </div>
+        <div id="adminRequestList" class="list-stack"></div>
       </section>
 
       <section class="card">
         <div class="card-header">
-          <h2 id="mapHeading">Basin &amp; Monitoring Station Map</h2>
-          <span id="stationCoords" class="muted">27.7172° N, 85.3240° E</span>
+          <h2 id="natureAdminHeading">Nature Impact Reports</h2>
+          <span id="natureCountBadge" class="muted">0 reports</span>
         </div>
-        <svg id="basinMap" class="map-svg" viewBox="0 0 520 260" role="img" aria-label="River basin and station schematic map">
-          <defs>
-            <linearGradient id="riverGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
-              <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.7" />
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="520" height="260" fill="#070e1d" />
-          <path d="M 30 45 Q 165 65 245 125 T 490 215" fill="none" stroke="url(#riverGrad)" stroke-width="8" stroke-linecap="round" />
-          <path d="M 110 210 Q 190 165 245 125" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" />
-          <circle id="mapStationDot" cx="245" cy="125" r="10" fill="#22c55e" stroke="#f8fafc" stroke-width="2.5" />
-          <text id="mapStationLabel" x="262" y="120" fill="#f8fafc" font-size="13" font-weight="700">Bagmati Gauge</text>
-          <text id="mapSubLabel" x="262" y="138" fill="#94a3b8" font-size="11">Upper &amp; Lower Reach Telemetry</text>
-          <circle cx="95" cy="70" r="5" fill="#38bdf8" />
-          <text x="105" y="74" fill="#cbd5e1" font-size="11">Upstream Rain</text>
-          <circle cx="415" cy="185" r="5" fill="#2dd4bf" />
-          <text x="330" y="202" fill="#cbd5e1" font-size="11">Downstream Floodplain</text>
-        </svg>
-
-        <div style="margin-top: 14px;">
-          <div class="card-header" style="margin-bottom: 6px;">
-            <h2 id="eqHeading" style="font-size: 0.98rem;">Recent Seismic Activity (USGS)</h2>
-            <span class="muted">Nepal &amp; Adjoining Region</span>
-          </div>
-          <div id="quakeList" class="list-stack" style="max-height: 120px;"></div>
-        </div>
+        <div id="adminNatureList" class="list-stack"></div>
       </section>
-    </div>
-
-    <section class="card">
-      <div class="card-header">
-        <h2 id="responseHeading">Emergency Response &amp; Community Safety Hub</h2>
-        <button id="familySafetyBtn" class="safety-pill" type="button">Family Safety: Marked Safe</button>
-      </div>
-
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-resp-tab="sos" type="button">1. SOS Emergency</button>
-        <button class="tab-btn" data-resp-tab="missing" type="button">2. Missing Person</button>
-        <button class="tab-btn" data-resp-tab="rescue" type="button">3. Rescue Dashboard</button>
-        <button class="tab-btn" data-resp-tab="shelters" type="button">4. Safe Shelter Finder</button>
-        <button class="tab-btn" data-resp-tab="medical" type="button">5. Medical Help</button>
-      </div>
-
-      <div id="respFormPanel">
-        <form id="emergencyForm" class="form-grid">
-          <div>
-            <label for="reqCategory">Request Type</label>
-            <select id="reqCategory">
-              <option value="SOS">SOS Emergency</option>
-              <option value="Missing Person">Missing Person</option>
-              <option value="Medical">Medical Help</option>
-            </select>
-          </div>
-          <div>
-            <label for="reqLocation">Location / Ward / Landmark</label>
-            <input id="reqLocation" type="text" placeholder="e.g., Balkhu / Lalitpur Ward 4" required />
-          </div>
-          <div>
-            <label for="reqPeople">People Affected / Details</label>
-            <input id="reqPeople" type="text" placeholder="e.g., 4 people, rising water near bridge" required />
-          </div>
-          <div>
-            <label for="reqNeed">Assistance Needed</label>
-            <input id="reqNeed" type="text" placeholder="e.g., Boat evacuation, first aid, insulin" required />
-          </div>
-          <div class="full-span" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
-            <button type="submit" class="primary">Submit Emergency Report</button>
-            <span class="muted">Analyzed by AI Human Impact Analyzer &amp; synced to rescue queue.</span>
-          </div>
-        </form>
-
-        <div id="humanAiResult" class="triage-box">
-          <strong>AI Human Impact Analyzer:</strong> Ready to categorize incoming SOS, missing person, and medical reports into <em>Rescue / Medical / Shelter / Food / Water</em> priorities.
-        </div>
-      </div>
-
-      <div id="respDashboardPanel" style="margin-top: 14px;">
-        <div class="card-header" style="margin-bottom: 6px;">
-          <h3 style="font-size: 0.95rem;">Active Rescue &amp; Community Requests</h3>
-          <span class="muted" id="requestCountLabel">0 logged</span>
-        </div>
-        <div id="requestList" class="list-stack"></div>
-      </div>
-
-      <div id="shelterPanel" style="display: none; margin-top: 12px;">
-        <div id="shelterList" class="list-stack"></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <h2 id="natureHeading">Nature Impact Module</h2>
-        <span class="muted">Environmental &amp; Watershed Damage Tracking</span>
-      </div>
-
-      <div class="tabs" id="natureTabs">
-        <button class="tab-btn active" data-nature="Forest Impact" type="button">7. Forest Impact</button>
-        <button class="tab-btn" data-nature="River Health" type="button">8. River Health</button>
-        <button class="tab-btn" data-nature="Wildlife Impact" type="button">9. Wildlife Impact</button>
-        <button class="tab-btn" data-nature="Agricultural Impact" type="button">10. Agricultural Impact</button>
-        <button class="tab-btn" data-nature="Soil & Landslide Impact" type="button">11. Soil &amp; Landslide Impact</button>
-        <button class="tab-btn" data-nature="Ecosystem Recovery" type="button">12. Ecosystem Recovery</button>
-      </div>
-
-      <form id="natureForm" class="form-grid">
-        <div>
-          <label for="natureDomain">Impact Category</label>
-          <select id="natureDomain">
-            <option value="Forest Impact">Forest Impact</option>
-            <option value="River Health">River Health</option>
-            <option value="Wildlife Impact">Wildlife Impact</option>
-            <option value="Agricultural Impact">Agricultural Impact</option>
-            <option value="Soil & Landslide Impact">Soil &amp; Landslide Impact</option>
-            <option value="Ecosystem Recovery">Ecosystem Recovery</option>
-          </select>
-        </div>
-        <div>
-          <label for="natureArea">Affected Area / Basin Zone</label>
-          <input id="natureArea" type="text" placeholder="e.g., Shivapuri upper slope / Chitwan buffer" required />
-        </div>
-        <div class="full-span">
-          <label for="natureNotes">Observed Ecological / Land / Crop / Recovery Notes</label>
-          <input id="natureNotes" type="text" placeholder="Describe debris, siltation, habitat displacement, crop loss, or revegetation..." required />
-        </div>
-        <div class="full-span">
-          <button type="submit" class="primary">Log Nature Impact Report</button>
-        </div>
-      </form>
-
-      <div id="natureAiResult" class="triage-box">
-        <strong>AI Nature Impact Analyzer:</strong> Classifies watershed, forest, wildlife, agricultural, landslide, and ecosystem recovery observations for environmental coordination.
-      </div>
-
-      <div id="natureList" class="list-stack" style="margin-top: 12px;"></div>
-    </section>
-
-    <section class="card">
-      <div class="card-header">
-        <h2>How HimAlert Nepal Works &amp; Verification Notice</h2>
-      </div>
-      <p class="muted">
-        HimAlert Nepal provides early-warning telemetry and structured triage support. It is an aid for situational awareness—trained responders and disaster authorities must verify reports and coordinate real-world rescue and relief operations.
-      </p>
-      <div class="flow-steps">
-        <div class="flow-step">
-          <strong>1. Affected Person</strong>
-          Opens HimAlert Nepal or reports flood/hazard conditions from the field.
-        </div>
-        <div class="flow-step">
-          <strong>2. Submit Request</strong>
-          Provides location, people affected, and assistance or ecological impact details.
-        </div>
-        <div class="flow-step">
-          <strong>3. AI Categorization</strong>
-          Tags requests across Medical, Rescue, Shelter, Food, Water, and Nature domains.
-        </div>
-        <div class="flow-step">
-          <strong>4. Operator &amp; Responder Check</strong>
-          Verified in <code>admin.html</code> and coordinated with local response teams.
-        </div>
-        <div class="flow-step">
-          <strong>5. Status &amp; Aid Update</strong>
-          Updates request status and shares shelter or safety guidance with communities.
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      HimAlert Nepal · Flood Forge · Team Flood Forge (Dewansh Thapa, Sachin Mahatara, Anjila Sunuwar, Aayush Kumar Singh)
-    </footer>
+    </main>
   </div>
 
   <script>
     const FIREBASE_DB_URL = "https://himalert-nepal-default-rtdb.firebaseio.com";
-
-    const BASINS = {
-      bagmati: {
-        nameEn: "Bagmati Basin (Kathmandu / Lalitpur)",
-        nameNe: "बागमती बेसिन (काठमाडौं / ललितपुर)",
-        lat: 27.7172,
-        lon: 85.3240,
-        coordsText: "27.7172° N, 85.3240° E",
-        station: "Bagmati Gauge",
-        subLabel: "Kathmandu Valley & Lalitpur Reach",
-        baseDischarge: 145,
-        shelters: [
-          { name: "Patan Multiple Campus High Ground", ward: "Lalitpur Ward 4", capacity: "450 people", contact: "1155 / Ward Desk" },
-          { name: "Tribhuvan University Central Hall", ward: "Kirtipur / Kathmandu", capacity: "800 people", contact: "100 / NDRRMA" }
-        ]
-      },
-      koshi: {
-        nameEn: "Koshi Basin (Saptakoshi / Sunsari)",
-        nameNe: "कोशी बेसिन (सप्तकोशी / सुनसरी)",
-        lat: 26.8634,
-        lon: 87.1586,
-        coordsText: "26.8634° N, 87.1586° E",
-        station: "Chatara / Koshi Barrage",
-        subLabel: "Eastern Terai Embankment Zone",
-        baseDischarge: 2850,
-        shelters: [
-          { name: "Itahari Community Relief Center", ward: "Sunsari", capacity: "1,200 people", contact: "1155 / District EOC" },
-          { name: "Inaruwa Secondary School Shelter", ward: "Sunsari Ward 2", capacity: "600 people", contact: "1155 / Red Cross" }
-        ]
-      },
-      narayani: {
-        nameEn: "Narayani Basin (Chitwan / Nawalparasi)",
-        nameNe: "नारायणी बेसिन (चितवन / नवलपरासी)",
-        lat: 27.6833,
-        lon: 84.4333,
-        coordsText: "27.6833° N, 84.4333° E",
-        station: "Devghat Confluence",
-        subLabel: "Narayani & Rapti Floodplain",
-        baseDischarge: 1920,
-        shelters: [
-          { name: "Bharatpur Expo Relief Hub", ward: "Chitwan Ward 10", capacity: "950 people", contact: "1155 / Chitwan EOC" },
-          { name: "Gaindakot Upland School", ward: "Nawalparasi", capacity: "500 people", contact: "1155 / Local Ward" }
-        ]
-      },
-      karnali: {
-        nameEn: "Karnali Basin (Bardiya / Kailali)",
-        nameNe: "कर्णाली बेसिन (बर्दिया / कैलाली)",
-        lat: 28.6340,
-        lon: 81.2810,
-        coordsText: "28.6340° N, 81.2810° E",
-        station: "Chisapani Gorge",
-        subLabel: "Western Terai River Corridor",
-        baseDischarge: 2140,
-        shelters: [
-          { name: "Gulariya Multipurpose Hall", ward: "Bardiya", capacity: "700 people", contact: "1155 / Bardiya EOC" },
-          { name: "Tikapur High Ground Shelter", ward: "Kailali", capacity: "850 people", contact: "1155 / Rescue Team" }
-        ]
-      }
-    };
+    const FIREBASE_CONSOLE_URL = "https://console.firebase.google.com/project/himalert-nepal/database/himalert-nepal-default-rtdb/data/~2F";
+    const DEMO_PIN = "1234";
 
     const STORAGE_KEYS = {
       requests: "floodforge_requests_v1",
       nature: "floodforge_nature_v1",
-      safety: "floodforge_family_safe_v1",
       surge: "floodforge_surge_state_v1"
     };
 
     const state = {
-      basin: "bagmati",
       lang: "en",
-      chartMode: "line",
-      weather: { temp: 22, rain: 4.2, wind: 11, discharge: 145, days: [] },
       surge: { level: "normal", note: "" },
       requests: [],
       nature: [],
-      familySafe: true
+      audioCtx: null,
+      sirenTimer: null
     };
 
-    function loadLocalState() {
+    function loadLocal() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.surge) || "null");
+        if (s && s.level) state.surge = s;
+      } catch (_) {}
       try {
         const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.requests) || "null");
         if (Array.isArray(r)) state.requests = r;
@@ -677,49 +327,39 @@
         const n = JSON.parse(localStorage.getItem(STORAGE_KEYS.nature) || "null");
         if (Array.isArray(n)) state.nature = n;
       } catch (_) {}
-      try {
-        const s = localStorage.getItem(STORAGE_KEYS.safety);
-        if (s !== null) state.familySafe = s === "true";
-      } catch (_) {}
-      try {
-        const g = JSON.parse(localStorage.getItem(STORAGE_KEYS.surge) || "null");
-        if (g && g.level) state.surge = g;
-      } catch (_) {}
     }
 
-    function saveLocalState() {
+    function saveLocal() {
       try {
+        localStorage.setItem(STORAGE_KEYS.surge, JSON.stringify(state.surge));
         localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(state.requests));
         localStorage.setItem(STORAGE_KEYS.nature, JSON.stringify(state.nature));
-        localStorage.setItem(STORAGE_KEYS.safety, String(state.familySafe));
-        localStorage.setItem(STORAGE_KEYS.surge, JSON.stringify(state.surge));
       } catch (_) {}
     }
 
-    async function syncFirebasePush(path, payload) {
-      saveLocalState();
-      const indicator = document.getElementById("syncIndicator");
+    async function pushPath(path, data) {
+      saveLocal();
+      const statusEl = document.getElementById("syncStatus");
       if (!FIREBASE_DB_URL) return;
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(data)
         });
-        if (res.ok) {
-          indicator.textContent = "Realtime Sync: Connected";
-        } else {
-          indicator.textContent = "Realtime Sync: Local Fallback";
-        }
+        statusEl.textContent = res.ok ? "Realtime Sync: Connected" : "Realtime Sync: Local Fallback";
       } catch (_) {
-        indicator.textContent = "Realtime Sync: Local Fallback";
+        statusEl.textContent = "Realtime Sync: Local Fallback";
       }
     }
 
-    async function pullFirebaseState() {
-      const indicator = document.getElementById("syncIndicator");
+    async function pullAll() {
+      const statusEl = document.getElementById("syncStatus");
       if (!FIREBASE_DB_URL) {
-        indicator.textContent = "Realtime Sync: Local Fallback";
+        statusEl.textContent = "Realtime Sync: Local Fallback";
+        renderSurge();
+        renderAdminRequests();
+        renderAdminNature();
         return;
       }
       try {
@@ -729,249 +369,122 @@
           fetch(`${FIREBASE_DB_URL}/nature.json`)
         ]);
         if (surgeRes.ok) {
-          const sData = await surgeRes.json();
-          if (sData && sData.level) {
-            state.surge = sData;
-            saveLocalState();
-          }
+          const s = await surgeRes.json();
+          if (s && s.level) state.surge = s;
         }
         if (reqRes.ok) {
-          const rData = await reqRes.json();
-          if (Array.isArray(rData)) {
-            state.requests = rData;
-            saveLocalState();
-          } else if (rData && typeof rData === "object") {
-            state.requests = Object.values(rData);
-            saveLocalState();
-          }
+          const r = await reqRes.json();
+          if (Array.isArray(r)) state.requests = r;
+          else if (r && typeof r === "object") state.requests = Object.values(r);
         }
         if (natRes.ok) {
-          const nData = await natRes.json();
-          if (Array.isArray(nData)) {
-            state.nature = nData;
-            saveLocalState();
-          } else if (nData && typeof nData === "object") {
-            state.nature = Object.values(nData);
-            saveLocalState();
-          }
+          const n = await natRes.json();
+          if (Array.isArray(n)) state.nature = n;
+          else if (n && typeof n === "object") state.nature = Object.values(n);
         }
-        indicator.textContent = "Realtime Sync: Connected";
+        saveLocal();
+        statusEl.textContent = "Realtime Sync: Connected";
       } catch (_) {
-        indicator.textContent = "Realtime Sync: Local Fallback";
+        statusEl.textContent = "Realtime Sync: Local Fallback";
       }
-      renderAlertBanner();
-      renderRequests();
-      renderNature();
+      renderSurge();
+      renderAdminRequests();
+      renderAdminNature();
     }
 
-    function categorizeHumanNeed(text) {
-      const lower = text.toLowerCase();
-      const categories = [];
-      if (/(boat|trapped|rescue|flood|evacuat|stuck|missing|lost)/i.test(lower)) categories.push("Rescue");
-      if (/(medic|injury|injured|bleed|fever|hospital|insulin|clinic|hurt)/i.test(lower)) categories.push("Medical");
-      if (/(shelter|roof|house|homeless|camp|high ground)/i.test(lower)) categories.push("Shelter");
-      if (/(food|meal|hungry|ration|rice|starv)/i.test(lower)) categories.push("Food");
-      if (/(water|drink|clean water|thirst|dehydrat)/i.test(lower)) categories.push("Water");
-      if (categories.length === 0) categories.push("Rescue", "Shelter");
-      return categories;
-    }
-
-    function categorizeNatureImpact(domain, notes) {
-      const lower = `${domain} ${notes}`.toLowerCase();
-      if (/landslide|soil|slope|erosion|debris|mud/i.test(lower)) return "High Slope & Soil Instability";
-      if (/crop|farm|paddy|harvest|soil|agriculture/i.test(lower)) return "Agricultural & Livelihood Exposure";
-      if (/wildlife|habitat|animal|bird|park/i.test(lower)) return "Habitat & Wildlife Disruption";
-      if (/recover|regrow|sapling|restor|rehabilitat/i.test(lower)) return "Active Ecosystem Recovery";
-      if (/river|silt|turbid|bank|water/i.test(lower)) return "Riverine & Sediment Shift";
-      return domain;
-    }
-
-    function renderAlertBanner() {
-      const banner = document.getElementById("alertBanner");
-      const badge = document.getElementById("alertBadge");
-      const headline = document.getElementById("alertHeadline");
-      const detail = document.getElementById("alertDetail");
+    function renderSurge() {
+      const badge = document.getElementById("currentSurgeBadge");
+      const noteInput = document.getElementById("surgeNoteInput");
       const lvl = state.surge.level || "normal";
-
-      banner.className = `alert-banner ${lvl}`;
       badge.className = `badge ${lvl}`;
-
-      if (lvl === "critical") {
-        badge.textContent = state.lang === "ne" ? "अत्यन्त जोखिम" : "CRITICAL SURGE";
-        headline.textContent = state.lang === "ne"
-          ? "नदीको बहाव खतरनाक स्तरमा छ — सुरक्षित स्थानमा जानुहोस्।"
-          : "Critical flood surge alert active — move to designated high ground immediately.";
-      } else if (lvl === "watch") {
-        badge.textContent = state.lang === "ne" ? "सतर्कता" : "WATCH";
-        headline.textContent = state.lang === "ne"
-          ? "वर्षा र नदी बहावमा वृद्धि देखिएको छ — सतर्क रहनुहोस्।"
-          : "Elevated rainfall and rising discharge — monitor river gauges closely.";
-      } else {
-        badge.textContent = state.lang === "ne" ? "सामान्य" : "NORMAL";
-        headline.textContent = state.lang === "ne"
-          ? "बेसिनको बहाव र मौसम सामान्य अवस्थामा छ।"
-          : "Basin discharge and weather within normal seasonal range.";
-      }
-
-      const customNote = state.surge.note ? ` · Operator Note: ${state.surge.note}` : "";
-      detail.textContent = `Authority: DHM 1155 · Decision-support monitoring active${customNote}`;
-    }
-
-    function buildFallbackForecast(basinKey) {
-      const b = BASINS[basinKey];
-      const labels = ["Day 1", "Day 2", "Day 3", "Day 4", "Day 5", "Day 6", "Day 7"];
-      return labels.map((label, idx) => {
-        const rain = Number((Math.max(0, ((idx * 7 + basinKey.length * 3) % 28) - 6)).toFixed(1));
-        const mult = state.surge.level === "critical" ? 1.65 : state.surge.level === "watch" ? 1.25 : 1.0;
-        const discharge = Math.round((b.baseDischarge + rain * 32 + idx * 18) * mult);
-        return { label, rain, discharge };
-      });
-    }
-
-    async function fetchWeather() {
-      const b = BASINS[state.basin];
-      document.getElementById("stationCoords").textContent = b.coordsText;
-      document.getElementById("mapStationLabel").textContent = b.station;
-      document.getElementById("mapSubLabel").textContent = b.subLabel;
-
-      const dot = document.getElementById("mapStationDot");
-      dot.setAttribute("fill", state.surge.level === "critical" ? "#ef4444" : state.surge.level === "watch" ? "#f59e0b" : "#22c55e");
-
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${b.lat}&longitude=${b.lon}&current=temperature_2m,precipitation,wind_speed_10m&daily=precipitation_sum,temperature_2m_max&timezone=auto`;
-        const res = await fetch(url);
-        if (!res.ok) throw new Error("Weather fetch failed");
-        const data = await res.json();
-        const curr = data.current || {};
-        const daily = data.daily || {};
-        const rainNow = curr.precipitation ?? 0;
-        const mult = state.surge.level === "critical" ? 1.65 : state.surge.level === "watch" ? 1.25 : 1.0;
-        const dischargeNow = Math.round((b.baseDischarge + rainNow * 40) * mult);
-
-        const days = (daily.time || []).slice(0, 7).map((d, i) => {
-          const r = daily.precipitation_sum?.[i] ?? 0;
-          return {
-            label: d.slice(5),
-            rain: r,
-            discharge: Math.round((b.baseDischarge + r * 35) * mult)
-          };
-        });
-
-        state.weather = {
-          temp: curr.temperature_2m ?? 21,
-          rain: rainNow,
-          wind: curr.wind_speed_10m ?? 10,
-          discharge: dischargeNow,
-          days: days.length ? days : buildFallbackForecast(state.basin)
-        };
-      } catch (_) {
-        const fb = buildFallbackForecast(state.basin);
-        state.weather = {
-          temp: 21,
-          rain: fb[0].rain,
-          wind: 12,
-          discharge: fb[0].discharge,
-          days: fb
-        };
-      }
-
-      document.getElementById("valTemp").textContent = `${state.weather.temp} °C`;
-      document.getElementById("valRain").textContent = `${state.weather.rain} mm`;
-      document.getElementById("valWind").textContent = `${state.weather.wind} km/h`;
-      document.getElementById("valDischarge").textContent = `${state.weather.discharge.toLocaleString()} m³/s`;
-      renderTrendChart();
-    }
-
-    function renderTrendChart() {
-      const container = document.getElementById("trendContainer");
-      const days = state.weather.days || [];
-      if (state.chartMode === "list") {
-        container.innerHTML = `<div class="list-stack" style="max-height:160px;">${
-          days.map(d => `<div class="item-row"><span><strong>${d.label}</strong></span><span>Rain: ${d.rain} mm</span><span>Discharge: ${d.discharge} m³/s</span></div>`).join("")
-        }</div>`;
-        return;
-      }
-
-      const maxD = Math.max(...days.map(d => d.discharge), 100);
-      const pts = days.map((d, i) => {
-        const x = 42 + i * 68;
-        const y = 135 - Math.round((d.discharge / maxD) * 105);
-        return { x, y, ...d };
-      });
-      const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
-
-      container.innerHTML = `
-        <svg class="chart-svg" viewBox="0 0 500 165" role="img" aria-label="7-day discharge trend line chart">
-          <line x1="36" y1="135" x2="480" y2="135" stroke="rgba(148,163,184,0.25)" />
-          <line x1="36" y1="30" x2="36" y2="135" stroke="rgba(148,163,184,0.25)" />
-          <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${poly}" />
-          ${pts.map(p => `
-            <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#2dd4bf" />
-            <text x="${p.x}" y="152" fill="#94a3b8" font-size="10" text-anchor="middle">${p.label}</text>
-            <text x="${p.x}" y="${p.y - 8}" fill="#e2e8f0" font-size="10" text-anchor="middle">${p.rain}mm</text>
-          `).join("")}
-        </svg>
-      `;
-    }
-
-    async function fetchQuakes() {
-      const list = document.getElementById("quakeList");
-      try {
-        const res = await fetch("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2025-01-01&minmagnitude=2.5&minlatitude=26.2&maxlatitude=30.5&minlongitude=80.0&maxlongitude=88.3&limit=4");
-        if (!res.ok) throw new Error("USGS fetch failed");
-        const data = await res.json();
-        const feats = data.features || [];
-        if (!feats.length) throw new Error("No quakes");
-        list.innerHTML = feats.map(f => {
-          const mag = f.properties.mag?.toFixed(1) ?? "?";
-          const place = f.properties.place || "Nepal Region";
-          const timeStr = new Date(f.properties.time).toLocaleDateString();
-          return `<div class="item-row"><span><strong>M ${mag}</strong> · ${place}</span><span class="muted">${timeStr}</span></div>`;
-        }).join("");
-      } catch (_) {
-        list.innerHTML = `<div class="item-row"><span><strong>M 3.4</strong> · Sindhupalchok / Bagmati Seismic Zone</span><span class="muted">Reference feed</span></div>`;
+      badge.textContent = lvl.toUpperCase();
+      if (document.activeElement !== noteInput) {
+        noteInput.value = state.surge.note || "";
       }
     }
 
-    function renderShelters() {
-      const list = document.getElementById("shelterList");
-      const shelters = BASINS[state.basin].shelters || [];
-      list.innerHTML = shelters.map(s => `
-        <div class="item-row">
-          <div>
-            <strong>${s.name}</strong>
-            <div class="muted">${s.ward} · Capacity: ${s.capacity}</div>
-          </div>
-          <span class="badge normal">${s.contact}</span>
-        </div>
-      `).join("");
+    async function setSurgeLevel(level) {
+      state.surge = {
+        level,
+        note: document.getElementById("surgeNoteInput").value.trim() || state.surge.note || ""
+      };
+      renderSurge();
+      await pushPath("surge", state.surge);
     }
 
-    function renderRequests() {
-      const list = document.getElementById("requestList");
-      const countLabel = document.getElementById("requestCountLabel");
-      countLabel.textContent = `${state.requests.length} logged`;
+    function stopSiren() {
+      if (state.sirenTimer) {
+        clearInterval(state.sirenTimer);
+        state.sirenTimer = null;
+      }
+      document.getElementById("sirenStateLabel").textContent = "Siren Idle";
+    }
 
+    function playTone(freq, durationSec, type = "sawtooth") {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!state.audioCtx) state.audioCtx = new AudioCtx();
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + durationSec);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + durationSec);
+    }
+
+    function startSiren(mode) {
+      stopSiren();
+      document.getElementById("sirenStateLabel").textContent =
+        mode === "evac" ? "Playing Evacuation Siren" : "Playing Watch Pulse";
+      let step = 0;
+      const tick = () => {
+        if (mode === "evac") {
+          playTone(step % 2 === 0 ? 740 : 520, 0.42, "sawtooth");
+        } else {
+          playTone(580, 0.28, "sine");
+        }
+        step += 1;
+      };
+      tick();
+      state.sirenTimer = setInterval(tick, mode === "evac" ? 460 : 750);
+    }
+
+    async function updateRequestStatus(index, nextStatus) {
+      if (!state.requests[index]) return;
+      state.requests[index].status = nextStatus;
+      renderAdminRequests();
+      await pushPath("requests", state.requests);
+    }
+
+    function renderAdminRequests() {
+      const list = document.getElementById("adminRequestList");
       if (!state.requests.length) {
-        list.innerHTML = `<div class="muted">No emergency requests submitted yet. Use the form above to log an SOS, missing person, or medical request.</div>`;
+        list.innerHTML = `<div class="muted">No emergency requests in queue yet.</div>`;
         return;
       }
-
-      list.innerHTML = state.requests.map(r => `
+      list.innerHTML = state.requests.map((r, idx) => `
         <div class="item-row">
           <div>
             <span class="badge ${r.category === "SOS" ? "critical" : "watch"}">${r.category}</span>
             <strong style="margin-left: 6px;">${r.location}</strong>
             <div class="muted">${r.people} · Need: ${r.need}</div>
-            <div style="font-size: 0.78rem; color: #5eead4; margin-top: 2px;">AI Tags: ${(r.aiTags || []).join(", ")}</div>
+            <div style="font-size: 0.78rem; color: #5eead4;">Status: ${r.status || "Pending Triage"}</div>
           </div>
-          <span class="badge normal">${r.status || "Pending Triage"}</span>
+          <div class="btn-group" style="margin-top: 0;">
+            <button class="warn-btn" type="button" onclick="updateRequestStatus(${idx}, 'Dispatched')">Dispatch</button>
+            <button class="ok-btn" type="button" onclick="updateRequestStatus(${idx}, 'Resolved')">Resolve</button>
+          </div>
         </div>
       `).join("");
     }
 
-    function renderNature() {
-      const list = document.getElementById("natureList");
+    function renderAdminNature() {
+      const list = document.getElementById("adminNatureList");
+      document.getElementById("natureCountBadge").textContent = `${state.nature.length} reports`;
       if (!state.nature.length) {
         list.innerHTML = `<div class="muted">No nature impact reports logged yet.</div>`;
         return;
@@ -982,167 +495,56 @@
             <span class="badge watch">${n.domain}</span>
             <strong style="margin-left: 6px;">${n.area}</strong>
             <div class="muted">${n.notes}</div>
-            <div style="font-size: 0.78rem; color: #7dd3fc; margin-top: 2px;">AI Classification: ${n.aiClass}</div>
           </div>
-          <span class="muted">${n.time || ""}</span>
+          <span class="muted">${n.aiClass || ""}</span>
         </div>
       `).join("");
     }
 
-    function updateFamilySafetyButton() {
-      const btn = document.getElementById("familySafetyBtn");
-      if (state.familySafe) {
-        btn.className = "safety-pill";
-        btn.textContent = "Family Safety: Marked Safe";
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === DEMO_PIN) {
+        document.getElementById("lockScreen").style.display = "none";
+        document.getElementById("adminConsole").style.display = "block";
+        document.getElementById("pinError").textContent = "";
+        pullAll();
       } else {
-        btn.className = "safety-pill needs-check";
-        btn.textContent = "Family Safety: Needs Check-In";
+        document.getElementById("pinError").textContent = "Invalid PIN. Use demo PIN 1234.";
       }
-    }
-
-    function applyLanguage() {
-      const isNe = state.lang === "ne";
-      document.getElementById("appTitle").textContent = isNe
-        ? "हिमअलर्ट नेपाल — फ्लड फोर्ज"
-        : "HimAlert Nepal — Flood Forge";
-      document.getElementById("weatherHeading").textContent = isNe
-        ? "मौसम तथा नदी बहाव विवरण"
-        : "Live Basin Weather & Discharge";
-      document.getElementById("mapHeading").textContent = isNe
-        ? "बेसिन तथा स्टेसन नक्सा"
-        : "Basin & Monitoring Station Map";
-      document.getElementById("responseHeading").textContent = isNe
-        ? "आपतकालीन उद्धार तथा सुरक्षा केन्द्र"
-        : "Emergency Response & Community Safety Hub";
-      document.getElementById("natureHeading").textContent = isNe
-        ? "प्रकृति प्रभाव मोड्युल"
-        : "Nature Impact Module";
-      renderAlertBanner();
-    }
-
-    document.getElementById("locationSelect").addEventListener("change", (e) => {
-      state.basin = e.target.value;
-      renderShelters();
-      fetchWeather();
     });
 
-    document.getElementById("langToggle").addEventListener("click", () => {
+    document.getElementById("pinInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("unlockBtn").click();
+    });
+
+    document.getElementById("btnSetNormal").addEventListener("click", () => setSurgeLevel("normal"));
+    document.getElementById("btnSetWatch").addEventListener("click", () => setSurgeLevel("watch"));
+    document.getElementById("btnSetCritical").addEventListener("click", () => setSurgeLevel("critical"));
+    document.getElementById("saveNoteBtn").addEventListener("click", () => setSurgeLevel(state.surge.level || "normal"));
+
+    document.getElementById("btnWatchSiren").addEventListener("click", () => startSiren("watch"));
+    document.getElementById("btnEvacSiren").addEventListener("click", () => startSiren("evac"));
+    document.getElementById("btnStopSiren").addEventListener("click", stopSiren);
+    document.getElementById("refreshBtn").addEventListener("click", pullAll);
+
+    document.getElementById("langBtn").addEventListener("click", () => {
       state.lang = state.lang === "en" ? "ne" : "en";
-      applyLanguage();
+      const isNe = state.lang === "ne";
+      document.getElementById("adminTitle").textContent = isNe
+        ? "हिमअलर्ट नेपाल — अपरेटर एडमिन प्यानल"
+        : "HimAlert Nepal — Operator Admin Panel";
+      document.getElementById("surgeHeading").textContent = isNe
+        ? "सर्ज सिमुलेसन तथा सतर्कता स्तर"
+        : "Surge Simulation & Alert Level";
+      document.getElementById("sirenHeading").textContent = isNe
+        ? "वेब अडियो साइरन सिमुलेसन"
+        : "Web Audio API Siren Simulation";
+      document.getElementById("triageHeading").textContent = isNe
+        ? "आपतकालीन तथा उद्धार अनुरोध व्यवस्थापन"
+        : "Emergency & Rescue Request Triage";
     });
 
-    document.getElementById("btnLineView").addEventListener("click", () => {
-      state.chartMode = "line";
-      document.getElementById("btnLineView").classList.add("active");
-      document.getElementById("btnListView").classList.remove("active");
-      renderTrendChart();
-    });
-
-    document.getElementById("btnListView").addEventListener("click", () => {
-      state.chartMode = "list";
-      document.getElementById("btnListView").classList.add("active");
-      document.getElementById("btnLineView").classList.remove("active");
-      renderTrendChart();
-    });
-
-    document.getElementById("familySafetyBtn").addEventListener("click", () => {
-      state.familySafe = !state.familySafe;
-      saveLocalState();
-      updateFamilySafetyButton();
-    });
-
-    document.querySelectorAll("[data-resp-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-resp-tab]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.respTab;
-        const catSelect = document.getElementById("reqCategory");
-        const shelterPanel = document.getElementById("shelterPanel");
-        const formPanel = document.getElementById("respFormPanel");
-
-        if (tab === "shelters") {
-          shelterPanel.style.display = "block";
-          formPanel.style.display = "none";
-          renderShelters();
-        } else {
-          shelterPanel.style.display = "none";
-          formPanel.style.display = "block";
-          if (tab === "sos") catSelect.value = "SOS";
-          if (tab === "missing") catSelect.value = "Missing Person";
-          if (tab === "medical") catSelect.value = "Medical";
-        }
-      });
-    });
-
-    document.getElementById("emergencyForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const category = document.getElementById("reqCategory").value;
-      const location = document.getElementById("reqLocation").value.trim();
-      const people = document.getElementById("reqPeople").value.trim();
-      const need = document.getElementById("reqNeed").value.trim();
-      if (!location || !people || !need) return;
-
-      const aiTags = categorizeHumanNeed(`${category} ${people} ${need}`);
-      document.getElementById("humanAiResult").innerHTML = `
-        <strong>AI Human Impact Analyzer:</strong> Categorized <em>${category}</em> at <strong>${location}</strong> into priority tags: <strong>${aiTags.join(" / ")}</strong>.
-      `;
-
-      state.requests.unshift({
-        id: Date.now(),
-        category,
-        location,
-        people,
-        need,
-        aiTags,
-        status: "Pending Triage"
-      });
-      e.target.reset();
-      renderRequests();
-      await syncFirebasePush("requests", state.requests);
-    });
-
-    document.querySelectorAll("[data-nature]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-nature]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("natureDomain").value = btn.dataset.nature;
-      });
-    });
-
-    document.getElementById("natureForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const domain = document.getElementById("natureDomain").value;
-      const area = document.getElementById("natureArea").value.trim();
-      const notes = document.getElementById("natureNotes").value.trim();
-      if (!area || !notes) return;
-
-      const aiClass = categorizeNatureImpact(domain, notes);
-      document.getElementById("natureAiResult").innerHTML = `
-        <strong>AI Nature Impact Analyzer:</strong> Logged <strong>${domain}</strong> in <em>${area}</em> under classification: <strong>${aiClass}</strong>.
-      `;
-
-      state.nature.unshift({
-        id: Date.now(),
-        domain,
-        area,
-        notes,
-        aiClass,
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-      });
-      e.target.reset();
-      renderNature();
-      await syncFirebasePush("nature", state.nature);
-    });
-
-    loadLocalState();
-    updateFamilySafetyButton();
-    renderAlertBanner();
-    renderShelters();
-    renderRequests();
-    renderNature();
-    fetchWeather();
-    fetchQuakes();
-    pullFirebaseState();
+    loadLocal();
   </script>
 </body>
 </html>
