@@ -1,30 +1,28 @@
-HimAlert Nepal — Flood Forge
-​Water, Glaciers & Disaster Early Warning Platform
-Hosted on GitHub Pages: https://dewanshthapaa-debug.github.io/HimAlert-Nepal-Flood-Forge/
-​Problems Addressed
-​1. Fragmented Flood & Multi-Hazard Awareness in Vulnerable Basins: Communities across Nepal's river valleys and mountain corridors need clear, accessible early-warning visibility—covering rainfall, river discharge, glacial/upstream risks, nearby shelters, and regional seismic activity—even under low-bandwidth or intermittent connectivity.
-​2. Disconnect Between Community Reports and Responder Triage: During flood watches and surges, emergency requests (SOS, missing persons, medical needs, family safety check-ins) and environmental damage reports need structured categorization so operators can prioritize action rather than sorting through unstructured messages.
-​3. Need for Role-Separated Public & Operator Workflows: Public users need a clean, calm, bilingual (English / Nepali) safety and reporting dashboard without accidental access to operator siren drills or surge overrides, while operators need a PIN-protected control console (1234 demo PIN) with synchronized state.
-​Our Solution (HimAlert Nepal — Flood Forge)
-​We built a self-contained, zero-external-dependency web platform split into two synchronized views:
-​Public Safety & Community Hub (index.html):
-​Basin & Valley Selector: Monitor river basins and valleys with live Open-Meteo weather data, 7-day rainfall & discharge trend visualizations (switchable between SVG Line and List views), schematic station maps, and USGS seismic activity feeds—backed by built-in offline fallbacks.
-​Bilingual Support (नेपाली / EN): Toggle key interface headings and alert banners between English and Nepali.
-​Emergency Response Hub & AI Triage: Submit SOS Emergency, Missing Person, Medical Help, and Family Safety Check-in reports, automatically tagged across Rescue, Medical, Shelter, Food, and Water priorities, alongside a Safe Shelter Finder.
-​Nature Impact Module: Log and classify environmental observations across Forest Impact, River Health, Wildlife Impact, Agricultural Impact, Soil & Landslide Impact, and Ecosystem Recovery.
-​5-Step System Workflow: Visualizes the end-to-end flow from affected person submission and AI categorization to operator verification and status updates.
-​Operator Admin Console (admin.html):
-​PIN-Protected Access: Uses demo PIN 1234 to unlock operator controls while keeping configuration prompts hidden from public visitors.
-​Surge & Alert Controls: Switch alert states (Normal, Watch, Critical Surge) and push operator dispatch notes.
-​Web Audio API Siren Simulation: Synthesizes watch pulses and evacuation siren tones directly in the browser for drills.
-​Request & Nature Triage Queue: Review incoming reports and update rescue request statuses (Dispatch / Resolve).
-​Real-Time Sync with Local Fallback:
-​Synchronizes surge state, emergency requests, and nature reports via Firebase Realtime Database REST endpoints (https://himalert-nepal-default-rtdb.firebaseio.com) with automatic fallback to browser localStorage when offline or when database rules restrict access.
-​Team Flood Forge
-​Leader: Dewansh Thapa
-​Researcher: Sachin Mahatara
-​Presenter: Anjila Sunuwar
-​Coder: Aayush Kumar Singh
-​Deployment & Verification Note
-​Keep index.html (public view) and admin.html (operator panel) in the root of the repository so GitHub Pages serves the public dashboard at / and the operator panel at /admin.html.
-​Decision-Support Disclaimer: HimAlert Nepal is a decision-support and situational awareness prototype. Real-world emergencies, evacuations, and rescue operations must always be verified and coordinated with official authorities (such as DHM — Toll-Free 1155) and trained responders.
+# HimAlert Nepal — Flood Forge
+
+Bilingual (English / Nepali) disaster early-warning and emergency response web platform built by **Team Flood Forge** for communities and responders across Nepal.
+
+## The Problems We Address
+* **Fragmented Hazard & River Context:** Residents and local responders often need rainfall, weather, river-discharge context, seismic activity, and safe shelter options in one clear view rather than scattered feeds.
+* **Unclear Emergency Triage:** Incoming SOS, missing-person, and medical reports can easily get mixed together or lack clear priority tags when response teams are under pressure.
+* **Delayed Cross-Device Alerts & Drills:** Operators need a simple way to update surge levels (`normal`, `watch`, `critical`), share dispatch notes, and trigger alert sirens across connected screens—even when network conditions fluctuate.
+* **Overlooked Environmental & Watershed Damage:** Floods and landslides also affect forests, rivers, wildlife, farmland, slopes, and recovery zones that need structured logging alongside human rescue needs.
+
+## Our Solution
+**HimAlert Nepal — Flood Forge** pairs a public safety dashboard (`index.html`) with a PIN-protected operator console (`admin.html`), synchronized via Firebase Realtime Database REST endpoints with `localStorage` fallbacks:
+* **Public Dashboard (`index.html`):** Switch between major Nepal river basins (**Bagmati**, **Koshi**, **Narayani**, and **Karnali**), toggle **नेपाली / EN**, view live weather and estimated river discharge with 7-day trend views (Line / List), inspect a basin station schematic and USGS seismic feed, check safe shelters, toggle family safety status, and submit human emergency or nature impact reports with automatic tag categorization.
+* **Operator Admin Panel (`admin.html`):** Protected by a demo PIN (`1234`), allowing operators to set alert severity (`Normal`, `Watch`, `Critical Surge`), push dispatch notes, broadcast watch or evacuation sirens via Web Audio API and Firebase (`/siren.json`), and triage or resolve incoming requests.
+
+## How It Works
+1. **Monitor Conditions:** View basin weather, estimated discharge, 7-day trends, USGS earthquakes, and active alert banners.
+2. **Report Needs or Impacts:** Submit SOS, missing-person, medical, or nature impact reports from the field.
+3. **Categorize & Triage:** Reports are tagged for priority response and reviewed in `admin.html`.
+4. **Coordinate & Alert:** Operators update surge status, dispatch notes, and siren broadcasts synced across views.
+
+## Team Flood Forge
+* **Dewansh Thapa**
+* **Sachin Mahatara**
+* **Anjila Sunuwar**
+* **Aayush Kumar Singh**
+
+> **Verification Notice:** HimAlert Nepal is a decision-support and situational-awareness prototype. Always verify field reports and coordinate real-world rescue and relief through official authorities and emergency responders (such as DHM / emergency services).
