@@ -1,4 +1,3 @@
-# HimAlert Nepal — Flood Forge
 ## Team Flood Forge
 
 | Name | Team | Role |
@@ -9,7 +8,7 @@
 | **Aayush Kumar Singh** | Team Flood Forge | Core Platform & Feature Development |
 
 > **Verification Notice:** HimAlert Nepal provides decision-support and situational awareness. Trained responders and official authorities must verify field reports and coordinate real-world rescue and relief operations.
-
+# HimAlert Nepal — Flood Forge
 Bilingual (**English / Nepali**) disaster early-warning and emergency response platform built by **Team Flood Forge** using **HTML, CSS, and JavaScript**, with assistance from **Gemini**.
 
 ## Tech Stack & Tools
