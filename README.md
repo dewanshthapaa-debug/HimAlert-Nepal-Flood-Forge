@@ -1,4 +1,14 @@
 # HimAlert Nepal — Flood Forge
+## Team Flood Forge
+
+| Name | Team | Role |
+| :--- | :--- | :--- |
+| **Dewansh Thapa** | Team Flood Forge | Deployment, GitHub Pages & Realtime Sync |
+| **Sachin Mahatara** | Team Flood Forge | Core Platform & Feature Development |
+| **Anjila Sunuwar** | Team Flood Forge | Research, Coordination & Presentation |
+| **Aayush Kumar Singh** | Team Flood Forge | Core Platform & Feature Development |
+
+> **Verification Notice:** HimAlert Nepal provides decision-support and situational awareness. Trained responders and official authorities must verify field reports and coordinate real-world rescue and relief operations.
 
 Bilingual (**English / Nepali**) disaster early-warning and emergency response platform built by **Team Flood Forge** using **HTML, CSS, and JavaScript**, with assistance from **Gemini**.
 
@@ -30,13 +40,4 @@ Bilingual (**English / Nepali**) disaster early-warning and emergency response p
 | **Operator Admin Panel** | `https://dewanshthapaa-debug.github.io/HimAlert-Nepal-Flood-Forge/admin.html` | PIN-protected operator console (`1234`) for surge levels, dispatch notes, sirens, and triage. |
 | **Realtime Database** | `https://himalert-nepal-default-rtdb.firebaseio.com` | Backend REST endpoints for live state and report synchronization. |
 
-## Team Flood Forge
 
-| Name | Team | Role |
-| :--- | :--- | :--- |
-| **Dewansh Thapa** | Team Flood Forge | Deployment, GitHub Pages & Realtime Sync |
-| **Sachin Mahatara** | Team Flood Forge | Core Platform & Feature Development |
-| **Anjila Sunuwar** | Team Flood Forge | Research, Coordination & Presentation |
-| **Aayush Kumar Singh** | Team Flood Forge | Core Platform & Feature Development |
-
-> **Verification Notice:** HimAlert Nepal provides decision-support and situational awareness. Trained responders and official authorities must verify field reports and coordinate real-world rescue and relief operations.
