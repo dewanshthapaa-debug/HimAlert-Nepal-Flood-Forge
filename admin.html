@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HimAlert Nepal — Operator Admin Panel | Team Flood Forge</title>
+  <style>
+    /* =========================================================
+       1. DESIGN TOKENS & LIQUID-GLASS NIGHT-SKY THEME
+       Zero external CDN dependencies for instant offline/Pages load
+       ========================================================= */
+    :root {
+      --bg-deep: #040916;
+      --bg-mid: #0b1736;
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(15, 29, 64, 0.72) 48%, rgba(7, 15, 36, 0.90) 100%);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-dim: #94a3b8;
+      --accent-sky: #38bdf8;
+      --accent-indigo: #818cf8;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --watch: #f59e0b;
+      --watch-bg: rgba(245, 158, 11, 0.20);
+      --crit: #ef4444;
+      --crit-bg: rgba(239, 68, 68, 0.22);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-lg: 0 20px 45px rgba(2, 6, 23, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Devanagari", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 82% 14%, rgba(129, 140, 248, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 50% 0%, #152b5e 0%, #091533 45%, #040916 100%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Subtle starfield backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 20%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1px 1px at 31% 11%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 48% 24%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 69% 8%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1.5px 1.5px at 86% 25%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1px 1px at 92% 15%, rgba(255,255,255,0.45), transparent);
+      opacity: 0.7;
+    }
+
+    /* Flashing border overlay when siren is active */
+    body.siren-active-watch::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: inset 0 0 80px rgba(245, 158, 11, 0.45);
+      animation: flashWatch 1.2s ease-in-out infinite;
+    }
+    body.siren-active-crit::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      box-shadow: inset 0 0 110px rgba(239, 68, 68, 0.65);
+      animation: flashCrit 0.7s ease-in-out infinite;
+    }
+    @keyframes flashWatch {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @keyframes flashCrit {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Glass Card */
+    .glass-card {
+      position: relative;
+      z-index: 1;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    /* Login Screen */
+    .login-wrapper {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+    }
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 12px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      display: inline-block;
+    }
+    .status-dot.watch {
+      background: var(--watch);
+      box-shadow: 0 0 10px var(--watch);
+    }
+    .status-dot.crit {
+      background: var(--crit);
+      box-shadow: 0 0 12px var(--crit);
+      animation: flashCrit 0.8s infinite;
+    }
+    .pin-input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 16px 0 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(4, 9, 22, 0.72);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.4em;
+      text-align: center;
+    }
+    .pin-input:focus {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+    .demo-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      font-size: 12px;
+      color: #bae6fd;
+    }
+    .login-error {
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 820px) {
+      .header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    h1.app-title {
+      font-size: clamp(1.35rem, 2.8vw, 1.9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .app-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons & Inputs */
+    button, .btn-link, select, input[type="text"], textarea {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.72);
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+    button:hover, .btn-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+    button:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      border-color: rgba(186, 230, 253, 0.45);
+      font-weight: 700;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    }
+    .btn-lang {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.35);
+      font-weight: 700;
+    }
+    .btn-logout {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(127, 29, 29, 0.35);
+    }
+    .btn-full { width: 100%; border-radius: var(--radius-md); padding: 12px; font-weight: 800; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 10px; }
+
+    /* Alert Level Buttons */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    @media (max-width: 520px) {
+      .level-grid { grid-template-columns: 1fr; }
+    }
+    .btn-level {
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+    .btn-level.active-normal {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #86efac;
+    }
+    .btn-level.active-watch {
+      background: var(--watch-bg);
+      border-color: var(--watch);
+      color: #fde68a;
+    }
+    .btn-level.active-critical {
+      background: var(--crit-bg);
+      border-color: var(--crit);
+      color: #fca5a5;
+    }
+
+    /* Siren Control Buttons */
+    .btn-siren-watch {
+      background: linear-gradient(135deg, #b45309, #d97706);
+      border-color: rgba(253, 230, 138, 0.5);
+      color: #fff;
+      font-weight: 800;
+    }
+    .btn-siren-crit {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+      border-color: rgba(254, 202, 202, 0.55);
+      color: #fff;
+      font-weight: 800;
+    }
+    .btn-siren-stop {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    /* Grid Layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    @media (min-width: 900px) {
+      .two-col { grid-template-columns: 1.15fr 0.85fr; }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .card-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .b-ok { background: var(--ok-bg); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .b-watch { background: var(--watch-bg); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
+    .b-crit { background: var(--crit-bg); color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+    .b-info { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.35); }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(4, 9, 22, 0.72);
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: 2px solid var(--accent-sky);
+      outline-offset: 2px;
+    }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-sky);
+      cursor: pointer;
+    }
+    .slider-val {
+      min-width: 78px;
+      text-align: right;
+      font-weight: 800;
+      font-size: 14px;
+      color: #7dd3fc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Siren Status Panel */
+    .siren-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: rgba(4, 9, 22, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+    }
+    .siren-indicator.watch {
+      background: rgba(180, 83, 9, 0.35);
+      border-color: var(--watch);
+      color: #fde68a;
+    }
+    .siren-indicator.crit {
+      background: rgba(185, 28, 28, 0.45);
+      border-color: var(--crit);
+      color: #fecaca;
+    }
+
+    .siren-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Triage Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(4, 9, 22, 0.55);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    tr:last-child td { border-bottom: none; }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .footer strong { color: #fde68a; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       1. PIN-PROTECTED LOGIN SCREEN (Default Demo PIN: 1234)
+       ========================================================= -->
+  <section id="loginScreen" class="login-wrapper">
+    <div class="glass-card login-card">
+      <div class="brand-tag">
+        <span class="status-dot"></span>
+        <span>Team Flood Forge</span>
+      </div>
+      <h1 class="app-title" style="font-size:1.65rem;">Operator Admin Panel</h1>
+      <p class="app-subtitle">HimAlert Nepal — Early Warning &amp; Triage Console</p>
+
+      <form id="loginForm" autocomplete="off">
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          maxlength="6"
+          class="pin-input"
+          placeholder="••••"
+          aria-label="Enter Operator PIN"
+        />
+        <div id="loginError" class="login-error" role="alert"></div>
+        <button type="submit" class="btn-primary btn-full">Unlock Admin Console</button>
+      </form>
+
+      <div class="demo-note">
+        <strong>Hackathon Judge Note:</strong> Use default demo PIN <strong>1234</strong> to unlock the Operator Admin Panel.
+      </div>
+
+      <div style="margin-top:16px;">
+        <a href="index.html" class="btn-link" style="font-size:12px;">← Back to Public View (index.html)</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. UNLOCKED OPERATOR ADMIN DASHBOARD
+       ========================================================= -->
+  <main id="adminDashboard" class="container hidden">
+
+    <!-- Header -->
+    <header class="header glass-card">
+      <div>
+        <div class="brand-tag">
+          <span id="liveDot" class="status-dot"></span>
+          <span id="liveStatusText">LIVE CONSOLE • NORMAL</span>
+        </div>
+        <h1 id="lblHeaderTitle" class="app-title">HimAlert Nepal — Operator Admin Panel</h1>
+        <p id="lblHeaderSub" class="app-subtitle">Surge Control, Web Audio Siren &amp; Emergency Request Triage</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" id="lblBackLink" class="btn-link">← Back to Public View (index.html)</a>
+        <button id="langToggleBtn" type="button" class="btn-lang">नेपाली / EN</button>
+        <button id="logoutBtn" type="button" class="btn-logout">Lock / Logout</button>
+      </div>
+    </header>
+
+    <!-- Surge Controls & Siren Control -->
+    <section class="two-col">
+
+      <!-- Surge Controls -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <h2 id="lblSurgeTitle" class="card-title">Surge Controls &amp; Broadcast</h2>
+            <p id="lblSurgeSub" class="card-sub">Changes save to localStorage for syncing with index.html</p>
+          </div>
+          <span id="activeLevelBadge" class="badge b-ok">NORMAL</span>
+        </div>
+
+        <div class="field">
+          <label for="basinSelect" id="lblBasin">River Basin</label>
+          <select id="basinSelect">
+            <option value="dudhkoshi">Dudhkoshi Basin (Solukhumbu)</option>
+            <option value="bhotekoshi">Bhote Koshi Basin (Sindhupalchok)</option>
+            <option value="trishuli">Trishuli Basin (Rasuwa)</option>
+            <option value="seti">Seti River Basin (Kaski)</option>
+            <option value="melamchi">Melamchi Basin (Sindhupalchok)</option>
+            <option value="karnali">Karnali Basin (Surkhet / Chisapani)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="lblAlertLevel">Trigger Alert Level</label>
+          <div class="level-grid">
+            <button type="button" class="btn-level active-normal" data-level="normal">NORMAL</button>
+            <button type="button" class="btn-level" data-level="watch">WATCH</button>
+            <button type="button" class="btn-level" data-level="critical">CRITICAL SURGE</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="dischargeSlider" id="lblDischarge">Live River Discharge Preview (m³/s)</label>
+          <div class="slider-row">
+            <input id="dischargeSlider" type="range" min="40" max="900" value="142" />
+            <span id="dischargeReadout" class="slider-val">142 m³/s</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="broadcastMsg" id="lblBroadcast">Broadcast Alert Message</label>
+          <textarea id="broadcastMsg" maxlength="220" placeholder="Enter community warning message..."></textarea>
+        </div>
+
+        <button id="saveBroadcastBtn" type="button" class="btn-primary btn-full">Save &amp; Sync Alert State</button>
+      </div>
+
+      <!-- Siren Control -->
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <h2 id="lblSirenTitle" class="card-title">Siren Control (Web Audio API)</h2>
+            <p id="lblSirenSub" class="card-sub">Synthesized warning &amp; evacuation alarms — no external audio files</p>
+          </div>
+        </div>
+
+        <div id="sirenIndicator" class="siren-indicator">
+          <span id="sirenDot" class="status-dot"></span>
+          <span id="sirenStatusLabel">SIREN STANDBY (SILENT)</span>
+        </div>
+
+        <div class="field">
+          <label for="volumeSlider" id="lblVolume">Siren Volume</label>
+          <div class="slider-row">
+            <input id="volumeSlider" type="range" min="0" max="100" value="35" />
+            <span id="volumeReadout" class="slider-val">35%</span>
+          </div>
+        </div>
+
+        <div class="siren-btns">
+          <button id="playWatchSirenBtn" type="button" class="btn-siren-watch btn-full">Test / Play Warning Siren (Watch Tone)</button>
+          <button id="playCritSirenBtn" type="button" class="btn-siren-crit btn-full">Trigger Critical Evacuation Siren</button>
+          <button id="stopSirenBtn" type="button" class="btn-siren-stop btn-full">Stop Siren</button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Request Verification / Triage Queue -->
+    <section class="glass-card">
+      <div class="card-header">
+        <div>
+          <h2 id="lblTriageTitle" class="card-title">Request Verification &amp; Triage Queue</h2>
+          <p id="lblTriageSub" class="card-sub">Synced with localStorage • Verify, dispatch responders, or resolve incoming SOS/Medical/Missing Person reports</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="addDemoReqBtn" type="button" class="btn-sm">+ Add Sample Request</button>
+          <span id="queueCountBadge" class="badge b-info">4 Requests</span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Type</th>
+              <th>Location</th>
+              <th>Details</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="triageTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-card footer">
+      <div><strong>Team Flood Forge — HimAlert Nepal</strong></div>
+      <div>
+        Leader: <strong>Dewansh Thapa</strong> •
+        Researcher: <strong>Sachin Mahatara</strong> •
+        Presenter: <strong>Anjila Sunuwar</strong> •
+        Coder: <strong>Aayush Kumar Singh</strong>
+      </div>
+      <div style="font-size:11px; color:#94a3b8;">
+        Prototype decision-support admin console for Team Flood Forge. Real emergencies should always follow official Department of Hydrology and Meteorology (DHM) advisories — Toll-Free <strong>1155</strong>.
+      </div>
+    </footer>
+
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------------------------------------------------------
+         CONSTANTS & KEYS
+         --------------------------------------------------------- */
+      var DEMO_PIN = "1234";
+      var STORAGE_ALERT_KEY = "himalert_admin_state";
+      var STORAGE_REQUESTS_KEY = "himalert_triage_requests";
+
+      var BASIN_DEFAULTS = {
+        dudhkoshi: { name: "Dudhkoshi Basin", baseFlow: 142 },
+        bhotekoshi: { name: "Bhote Koshi Basin", baseFlow: 185 },
+        trishuli: { name: "Trishuli Basin", baseFlow: 215 },
+        seti: { name: "Seti River Basin", baseFlow: 128 },
+        melamchi: { name: "Melamchi Basin", baseFlow: 118 },
+        karnali: { name: "Karnali Basin", baseFlow: 340 }
+      };
+
+      var DEFAULT_REQUESTS = [
+        { id: "HF-101", type: "SOS", location: "Melamchi Bazar, Ward 11", details: "4 people stranded near riverbank terrace", status: "Pending" },
+        { id: "HF-102", type: "Medical", location: "Khari Khola, Solukhumbu", details: "Elderly resident needs urgent insulin & first aid", status: "Pending" },
+        { id: "HF-103", type: "Missing Person", location: "Syabrubesi, Rasuwa", details: "Missing trekker last seen near footbridge", status: "Verified" },
+        { id: "HF-104", type: "SOS", location: "Seti Gorge, Kaski", details: "Rising water threatening low-lying shop row", status: "Dispatched" }
+      ];
+
+      var I18N = {
+        en: {
+          headerTitle: "HimAlert Nepal — Operator Admin Panel",
+          headerSub: "Surge Control, Web Audio Siren & Emergency Request Triage",
+          backLink: "← Back to Public View (index.html)",
+          surgeTitle: "Surge Controls & Broadcast",
+          surgeSub: "Changes save to localStorage for syncing with index.html",
+          basin: "River Basin",
+          alertLevel: "Trigger Alert Level",
+          discharge: "Live River Discharge Preview (m³/s)",
+          broadcast: "Broadcast Alert Message",
+          saveBtn: "Save & Sync Alert State",
+          sirenTitle: "Siren Control (Web Audio API)",
+          sirenSub: "Synthesized warning & evacuation alarms — no external audio files",
+          volume: "Siren Volume",
+          triageTitle: "Request Verification & Triage Queue",
+          triageSub: "Synced with localStorage • Verify, dispatch responders, or resolve incoming reports"
+        },
+        ne: {
+          headerTitle: "हिमअलर्ट नेपाल — अपरेटर एडमिन प्यानल",
+          headerSub: "बाढी नियन्त्रण, वेब अडियो साइरन र आपतकालीन अनुरोध व्यवस्थापन",
+          backLink: "← सार्वजनिक पृष्ठमा फर्कनुहोस् (index.html)",
+          surgeTitle: "सर्ज कन्ट्रोल र प्रसारण",
+          surgeSub: "परिवर्तनहरू index.html सँग सिंक गर्न localStorage मा सुरक्षित हुन्छन्",
+          basin: "नदी बेसिन",
+          alertLevel: "चेतावनी स्तर चयन गर्नुहोस्",
+          discharge: "प्रत्यक्ष नदी बहाव पूर्वावलोकन (m³/s)",
+          broadcast: "आपतकालीन प्रसारण सन्देश",
+          saveBtn: "चेतावनी अवस्था सुरक्षित र सिंक गर्नुहोस्",
+          sirenTitle: "साइरन कन्ट्रोल (Web Audio API)",
+          sirenSub: "बाह्य अडियो फाइल बिना निर्मित चेतावनी र निकासी साइरन",
+          volume: "साइरन भोल्युम",
+          triageTitle: "अनुरोध प्रमाणीकरण र ट्राइज सूची",
+          triageSub: "SOS, स्वास्थ्य र हराएका व्यक्तिका अनुरोधहरू प्रमाणित वा समाधान गर्नुहोस्"
+        }
+      };
+
+      var state = {
+        basin: "dudhkoshi",
+        level: "normal",
+        discharge: 142,
+        message: "Baseline monitoring active across Himalayan river basins. Stay alert to DHM 1155 updates.",
+        lang: "en"
+      };
+
+      var requests = [];
+      var toastTimer = null;
+
+      function byId(id) { return document.getElementById(id); }
+
+      function showToast(msg) {
+        var el = byId("toast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2400);
+      }
+
+      /* ---------------------------------------------------------
+         LOCALSTORAGE HELPERS
+         --------------------------------------------------------- */
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_ALERT_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed.basin && BASIN_DEFAULTS[parsed.basin]) state.basin = parsed.basin;
+            if (parsed.level) state.level = parsed.level;
+            if (typeof parsed.discharge === "number") state.discharge = parsed.discharge;
+            if (typeof parsed.message === "string") state.message = parsed.message;
+          }
+        } catch (err) {}
+
+        try {
+          var reqRaw = localStorage.getItem(STORAGE_REQUESTS_KEY);
+          if (reqRaw) {
+            var parsedReq = JSON.parse(reqRaw);
+            if (Array.isArray(parsedReq) && parsedReq.length > 0) {
+              requests = parsedReq;
+              return;
+            }
+          }
+        } catch (err) {}
+        requests = DEFAULT_REQUESTS.slice();
+      }
+
+      function saveAlertState() {
+        var payload = {
+          basin: state.basin,
+          level: state.level,
+          discharge: state.discharge,
+          message: state.message,
+          updatedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(STORAGE_ALERT_KEY, JSON.stringify(payload));
+        } catch (err) {}
+      }
+
+      function saveRequests() {
+        try {
+          localStorage.setItem(STORAGE_REQUESTS_KEY, JSON.stringify(requests));
+        } catch (err) {}
+      }
+
+      /* ---------------------------------------------------------
+         PIN LOGIN & LOCK LOGIC
+         --------------------------------------------------------- */
+      byId("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var entered = (byId("pinInput").value || "").trim();
+        if (entered === DEMO_PIN) {
+          byId("loginError").textContent = "";
+          byId("loginScreen").classList.add("hidden");
+          byId("adminDashboard").classList.remove("hidden");
+          byId("pinInput").value = "";
+          renderDashboard();
+          showToast("Admin Console Unlocked");
+        } else {
+          byId("loginError").textContent = "Invalid PIN. Use demo PIN: 1234";
+        }
+      });
+
+      byId("logoutBtn").addEventListener("click", function () {
+        stopSiren();
+        byId("adminDashboard").classList.add("hidden");
+        byId("loginScreen").classList.remove("hidden");
+        showToast("Admin Console Locked");
+      });
+
+      /* ---------------------------------------------------------
+         RENDER DASHBOARD & TRIAGE TABLE
+         --------------------------------------------------------- */
+      function renderDashboard() {
+        byId("basinSelect").value = state.basin;
+        byId("dischargeSlider").value = state.discharge;
+        byId("dischargeReadout").textContent = state.discharge + " m³/s";
+        byId("broadcastMsg").value = state.message;
+
+        var liveDot = byId("liveDot");
+        var liveText = byId("liveStatusText");
+        var badge = byId("activeLevelBadge");
+
+        liveDot.className = "status-dot";
+        if (state.level === "watch") {
+          liveDot.classList.add("watch");
+          liveText.textContent = "LIVE CONSOLE • WATCH";
+          badge.className = "badge b-watch";
+          badge.textContent = "WATCH";
+        } else if (state.level === "critical") {
+          liveDot.classList.add("crit");
+          liveText.textContent = "LIVE CONSOLE • CRITICAL SURGE";
+          badge.className = "badge b-crit";
+          badge.textContent = "CRITICAL SURGE";
+        } else {
+          liveText.textContent = "LIVE CONSOLE • NORMAL";
+          badge.className = "badge b-ok";
+          badge.textContent = "NORMAL";
+        }
+
+        var levelBtns = document.querySelectorAll(".btn-level");
+        for (var i = 0; i < levelBtns.length; i += 1) {
+          var lvl = levelBtns[i].getAttribute("data-level");
+          levelBtns[i].className = "btn-level" + (lvl === state.level ? " active-" + lvl : "");
+        }
+
+        renderTriageTable();
+      }
+
+      function renderTriageTable() {
+        var tbody = byId("triageTableBody");
+        var countBadge = byId("queueCountBadge");
+        if (!tbody) return;
+        countBadge.textContent = requests.length + " Requests";
+
+        tbody.innerHTML = requests.map(function (r, idx) {
+          var statusClass = "b-watch";
+          if (r.status === "Verified") statusClass = "b-info";
+          if (r.status === "Dispatched") statusClass = "b-crit";
+          if (r.status === "Resolved") statusClass = "b-ok";
+
+          var typeClass = r.type === "SOS" ? "b-crit" : (r.type === "Medical" ? "b-watch" : "b-info");
+
+          return (
+            "<tr>" +
+              "<td><strong>" + r.id + "</strong></td>" +
+              '<td><span class="badge ' + typeClass + '">' + r.type + "</span></td>" +
+              "<td>" + r.location + "</td>" +
+              '<td style="color:#cbd5e1;">' + r.details + "</td>" +
+              '<td><span class="badge ' + statusClass + '">' + r.status + "</span></td>" +
+              '<td><div class="action-group">' +
+                '<button type="button" class="btn-sm js-act" data-idx="' + idx + '" data-status="Verified">Verify</button>' +
+                '<button type="button" class="btn-sm js-act" data-idx="' + idx + '" data-status="Dispatched">Dispatch Responder</button>' +
+                '<button type="button" class="btn-sm js-act" data-idx="' + idx + '" data-status="Resolved">Resolve</button>' +
+              "</div></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        var btns = tbody.querySelectorAll(".js-act");
+        for (var j = 0; j < btns.length; j += 1) {
+          btns[j].addEventListener("click", function () {
+            var i = Number(this.getAttribute("data-idx"));
+            var nextStatus = this.getAttribute("data-status");
+            if (requests[i]) {
+              requests[i].status = nextStatus;
+              saveRequests();
+              renderTriageTable();
+              showToast(requests[i].id + " marked as " + nextStatus);
+            }
+          });
+        }
+      }
+
+      /* ---------------------------------------------------------
+         SURGE CONTROL EVENTS
+         --------------------------------------------------------- */
+      byId("basinSelect").addEventListener("change", function () {
+        state.basin = this.value;
+        var base = BASIN_DEFAULTS[state.basin].baseFlow;
+        var mult = state.level === "critical" ? 2.4 : (state.level === "watch" ? 1.45 : 1);
+        state.discharge = Math.round(base * mult);
+        saveAlertState();
+        renderDashboard();
+      });
+
+      var levelBtns = document.querySelectorAll(".btn-level");
+      for (var lb = 0; lb < levelBtns.length; lb += 1) {
+        levelBtns[lb].addEventListener("click", function () {
+          state.level = this.getAttribute("data-level");
+          var base = BASIN_DEFAULTS[state.basin].baseFlow;
+          if (state.level === "normal") {
+            state.discharge = base;
+            state.message = "Baseline monitoring active for " + BASIN_DEFAULTS[state.basin].name + ". Stay aware of DHM 1155 updates.";
+          } else if (state.level === "watch") {
+            state.discharge = Math.round(base * 1.45);
+            state.message = "FLOOD WATCH: Rising discharge in " + BASIN_DEFAULTS[state.basin].name + ". Avoid riverbanks and prepare go-bag.";
+          } else {
+            state.discharge = Math.round(base * 2.4);
+            state.message = "CRITICAL SURGE: Immediate evacuation advisory for " + BASIN_DEFAULTS[state.basin].name + ". Move to higher ground now!";
+          }
+          saveAlertState();
+          renderDashboard();
+          showToast("Alert level updated: " + state.level.toUpperCase());
+        });
+      }
+
+      byId("dischargeSlider").addEventListener("input", function () {
+        state.discharge = Number(this.value);
+        byId("dischargeReadout").textContent = state.discharge + " m³/s";
+      });
+
+      byId("saveBroadcastBtn").addEventListener("click", function () {
+        state.message = byId("broadcastMsg").value.trim() || state.message;
+        saveAlertState();
+        showToast("Alert state saved to localStorage!");
+      });
+
+      byId("addDemoReqBtn").addEventListener("click", function () {
+        var newId = "HF-" + (101 + requests.length);
+        requests.unshift({
+          id: newId,
+          type: "SOS",
+          location: BASIN_DEFAULTS[state.basin].name + " — Ward 4",
+          details: "Incoming citizen report requesting shelter directions",
+          status: "Pending"
+        });
+        saveRequests();
+        renderTriageTable();
+        showToast("Added sample request " + newId);
+      });
+
+      /* ---------------------------------------------------------
+         WEB AUDIO API SIREN SIMULATOR
+         --------------------------------------------------------- */
+      var audioCtx = null;
+      var sirenInterval = null;
+      var activeSirenMode = "off";
+
+      function getVolume() {
+        return Number(byId("volumeSlider").value) / 100 * 0.28;
+      }
+
+      function stopSiren() {
+        activeSirenMode = "off";
+        if (sirenInterval) {
+          clearInterval(sirenInterval);
+          sirenInterval = null;
+        }
+        if (audioCtx) {
+          try { audioCtx.close(); } catch (err) {}
+          audioCtx = null;
+        }
+        document.body.classList.remove("siren-active-watch", "siren-active-crit");
+        var ind = byId("sirenIndicator");
+        var dot = byId("sirenDot");
+        var lbl = byId("sirenStatusLabel");
+        ind.className = "siren-indicator";
+        dot.className = "status-dot";
+        lbl.textContent = "SIREN STANDBY (SILENT)";
+      }
+
+      function startSiren(mode) {
+        stopSiren();
+        activeSirenMode = mode;
+        var ind = byId("sirenIndicator");
+        var dot = byId("sirenDot");
+        var lbl = byId("sirenStatusLabel");
+
+        if (mode === "watch") {
+          document.body.classList.add("siren-active-watch");
+          ind.className = "siren-indicator watch";
+          dot.className = "status-dot watch";
+          lbl.textContent = "WATCH WARNING SIREN ACTIVE";
+        } else {
+          document.body.classList.add("siren-active-crit");
+          ind.className = "siren-indicator crit";
+          dot.className = "status-dot crit";
+          lbl.textContent = "CRITICAL EVACUATION SIREN ACTIVE";
+        }
+
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+          var toggle = true;
+
+          var playPulse = function () {
+            if (!audioCtx || activeSirenMode === "off") return;
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            var now = audioCtx.currentTime;
+            var vol = getVolume();
+
+            if (activeSirenMode === "watch") {
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(520, now);
+              gain.gain.setValueAtTime(vol, now);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.45);
+            } else {
+              osc.type = "sawtooth";
+              osc.frequency.setValueAtTime(toggle ? 920 : 620, now);
+              gain.gain.setValueAtTime(vol, now);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.28);
+              toggle = !toggle;
+            }
+          };
+
+          playPulse();
+          sirenInterval = setInterval(playPulse, mode === "watch" ? 950 : 320);
+        } catch (err) {
+          showToast("Audio blocked by browser — visual alert active");
+        }
+      }
+
+      byId("volumeSlider").addEventListener("input", function () {
+        byId("volumeReadout").textContent = this.value + "%";
+      });
+
+      byId("playWatchSirenBtn").addEventListener("click", function () {
+        startSiren("watch");
+        showToast("Watch Warning Siren Playing");
+      });
+
+      byId("playCritSirenBtn").addEventListener("click", function () {
+        startSiren("critical");
+        showToast("CRITICAL Evacuation Siren Playing");
+      });
+
+      byId("stopSirenBtn").addEventListener("click", function () {
+        stopSiren();
+        showToast("Siren Stopped");
+      });
+
+      /* ---------------------------------------------------------
+         LANGUAGE TOGGLE (English / Nepali)
+         --------------------------------------------------------- */
+      byId("langToggleBtn").addEventListener("click", function () {
+        state.lang = state.lang === "en" ? "ne" : "en";
+        var d = I18N[state.lang];
+        byId("lblHeaderTitle").textContent = d.headerTitle;
+        byId("lblHeaderSub").textContent = d.headerSub;
+        byId("lblBackLink").textContent = d.backLink;
+        byId("lblSurgeTitle").textContent = d.surgeTitle;
+        byId("lblSurgeSub").textContent = d.surgeSub;
+        byId("lblBasin").textContent = d.basin;
+        byId("lblAlertLevel").textContent = d.alertLevel;
+        byId("lblDischarge").textContent = d.discharge;
+        byId("lblBroadcast").textContent = d.broadcast;
+        byId("saveBroadcastBtn").textContent = d.saveBtn;
+        byId("lblSirenTitle").textContent = d.sirenTitle;
+        byId("lblSirenSub").textContent = d.sirenSub;
+        byId("lblVolume").textContent = d.volume;
+        byId("lblTriageTitle").textContent = d.triageTitle;
+        byId("lblTriageSub").textContent = d.triageSub;
+        showToast(state.lang === "ne" ? "नेपाली भाषा सक्रिय भयो" : "English language active");
+      });
+
+      /* Init stored data */
+      loadState();
+    })();
+  </script>
+</body>
+</html>
