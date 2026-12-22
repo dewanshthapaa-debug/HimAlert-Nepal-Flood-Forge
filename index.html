@@ -107,6 +107,19 @@
       font-weight: 600;
     }
 
+    button.siren-btn {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.65);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+
+    button.siren-btn.active {
+      background: #ef4444;
+      color: #ffffff;
+      border-color: #f87171;
+    }
+
     .admin-link {
       display: inline-flex;
       align-items: center;
@@ -136,6 +149,28 @@
 
     .alert-banner.watch { border-left-color: var(--warn); background: rgba(245, 158, 11, 0.09); }
     .alert-banner.critical { border-left-color: var(--crit); background: rgba(239, 68, 68, 0.12); }
+
+    .siren-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.65);
+      border-left: 6px solid #ef4444;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      animation: sirenPulse 1.4s infinite;
+    }
+
+    .siren-banner.visible { display: flex; }
+
+    @keyframes sirenPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
 
     .badge {
       display: inline-flex;
@@ -352,6 +387,17 @@
         <a class="admin-link" href="admin.html">Operator Panel (admin.html)</a>
       </div>
     </header>
+
+    <section id="sirenBanner" class="siren-banner" role="alert" aria-live="assertive">
+      <div>
+        <span class="badge critical" id="sirenBadge">SIREN ACTIVE</span>
+        <strong id="sirenBannerText" style="margin-left: 8px;">Operator siren broadcast active.</strong>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <button id="remoteSirenAudioBtn" class="siren-btn" type="button">Click to Hear Siren</button>
+        <span id="remoteSirenStatus" class="muted"></span>
+      </div>
+    </section>
 
     <section id="alertBanner" class="alert-banner normal">
       <div>
@@ -650,10 +696,104 @@
       chartMode: "line",
       weather: { temp: 22, rain: 4.2, wind: 11, discharge: 145, days: [] },
       surge: { level: "normal", note: "" },
+      siren: { active: false, mode: "off", updatedAt: 0 },
       requests: [],
       nature: [],
-      familySafe: true
+      familySafe: true,
+      audioCtx: null,
+      sirenTimer: null,
+      audioUnlocked: false,
+      lastSurgeLevel: "normal"
     };
+
+    function stopRemoteSiren() {
+      if (state.sirenTimer) {
+        clearInterval(state.sirenTimer);
+        state.sirenTimer = null;
+      }
+      document.getElementById("sirenBanner").classList.remove("visible");
+      document.getElementById("remoteSirenStatus").textContent = "";
+    }
+
+    function playRemoteTone(freq, durationSec, type = "sawtooth") {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!state.audioCtx) state.audioCtx = new AudioCtx();
+      if (state.audioCtx.state === "suspended") {
+        state.audioCtx.resume().catch(() => {});
+      }
+      const osc = state.audioCtx.createOscillator();
+      const gain = state.audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.14, state.audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + durationSec);
+      osc.connect(gain);
+      gain.connect(state.audioCtx.destination);
+      osc.start();
+      osc.stop(state.audioCtx.currentTime + durationSec);
+    }
+
+    function syncRemoteSirenPlayback() {
+      const banner = document.getElementById("sirenBanner");
+      const bannerText = document.getElementById("sirenBannerText");
+      const btn = document.getElementById("remoteSirenAudioBtn");
+      const status = document.getElementById("remoteSirenStatus");
+      const isActive = Boolean(state.siren && state.siren.active && state.siren.mode !== "off");
+
+      if (!isActive) {
+        stopRemoteSiren();
+        return;
+      }
+
+      const mode = state.siren.mode === "evac" ? "evac" : "watch";
+      banner.classList.add("visible");
+      bannerText.textContent = mode === "evac"
+        ? "Evacuation siren broadcast active from operator panel."
+        : "Watch pulse siren broadcast active from operator panel.";
+      status.textContent = mode === "evac"
+        ? "REMOTE EVACUATION SIREN ACTIVE"
+        : "REMOTE WATCH PULSE ACTIVE";
+
+      if (!state.audioUnlocked) {
+        btn.textContent = "Click to Hear Siren";
+        btn.classList.add("active");
+        return;
+      }
+
+      btn.textContent = "Siren Audio Armed";
+      btn.classList.remove("active");
+
+      if (!state.sirenTimer) {
+        let step = 0;
+        const tick = () => {
+          if (mode === "evac") {
+            playRemoteTone(step % 2 === 0 ? 780 : 520, 0.42, "sawtooth");
+          } else {
+            playRemoteTone(620, 0.28, "sine");
+          }
+          step += 1;
+        };
+        tick();
+        state.sirenTimer = setInterval(tick, mode === "evac" ? 460 : 750);
+      }
+    }
+
+    document.getElementById("remoteSirenAudioBtn").addEventListener("click", async () => {
+      state.audioUnlocked = true;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!state.audioCtx) state.audioCtx = new AudioCtx();
+        if (state.audioCtx.state === "suspended") {
+          await state.audioCtx.resume();
+        }
+      }
+      if (state.sirenTimer) {
+        clearInterval(state.sirenTimer);
+        state.sirenTimer = null;
+      }
+      syncRemoteSirenPlayback();
+    });
 
     function loadLocalState() {
       try {
@@ -670,7 +810,10 @@
       } catch (_) {}
       try {
         const g = JSON.parse(localStorage.getItem(STORAGE_KEYS.surge) || "null");
-        if (g && g.level) state.surge = g;
+        if (g && g.level) {
+          state.surge = g;
+          state.lastSurgeLevel = g.level;
+        }
       } catch (_) {}
     }
 
@@ -706,10 +849,11 @@
         return;
       }
       try {
-        const [surgeRes, reqRes, natRes] = await Promise.all([
+        const [surgeRes, reqRes, natRes, sirenRes] = await Promise.all([
           fetch(`${FIREBASE_DB_URL}/surge.json`),
           fetch(`${FIREBASE_DB_URL}/requests.json`),
-          fetch(`${FIREBASE_DB_URL}/nature.json`)
+          fetch(`${FIREBASE_DB_URL}/nature.json`),
+          fetch(`${FIREBASE_DB_URL}/siren.json`)
         ]);
         if (surgeRes.ok) {
           const sData = await surgeRes.json();
@@ -738,13 +882,38 @@
             saveLocalState();
           }
         }
+        if (sirenRes.ok) {
+          const sirData = await sirenRes.json();
+          if (sirData && typeof sirData === "object") {
+            const changed =
+              state.siren.active !== Boolean(sirData.active) ||
+              state.siren.mode !== (sirData.mode || "off") ||
+              state.siren.updatedAt !== (sirData.updatedAt || 0);
+            state.siren = {
+              active: Boolean(sirData.active),
+              mode: sirData.mode || "off",
+              updatedAt: sirData.updatedAt || 0
+            };
+            if (changed && state.sirenTimer) {
+              clearInterval(state.sirenTimer);
+              state.sirenTimer = null;
+            }
+          } else {
+            state.siren = { active: false, mode: "off", updatedAt: 0 };
+          }
+        }
         indicator.textContent = "Realtime Sync: Connected";
       } catch (_) {
         indicator.textContent = "Realtime Sync: Local Fallback";
       }
+      if ((state.surge.level || "normal") !== state.lastSurgeLevel) {
+        state.lastSurgeLevel = state.surge.level || "normal";
+        fetchWeather();
+      }
       renderAlertBanner();
       renderRequests();
       renderNature();
+      syncRemoteSirenPlayback();
     }
 
     function categorizeHumanNeed(text) {
@@ -1126,6 +1295,8 @@
     fetchWeather();
     fetchQuakes();
     pullFirebaseState();
+    setInterval(pullFirebaseState, 2000);
+    setInterval(fetchWeather, 180000);
   </script>
 </body>
 </html>
