@@ -528,7 +528,6 @@
         <strong id="sirenBannerText" style="margin-left: 8px;">Operator siren broadcast active.</strong>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
-        <button id="remoteSirenAudioBtn" class="siren-btn" type="button">Click to Hear Siren</button>
         <span id="remoteSirenStatus" class="muted"></span>
       </div>
     </section>
@@ -963,7 +962,6 @@
     function syncRemoteSirenPlayback() {
       const banner = document.getElementById("sirenBanner");
       const bannerText = document.getElementById("sirenBannerText");
-      const btn = document.getElementById("remoteSirenAudioBtn");
       const status = document.getElementById("remoteSirenStatus");
       const isActive = Boolean(state.siren && state.siren.active && state.siren.mode !== "off");
 
@@ -981,15 +979,6 @@
         ? "REMOTE EVACUATION SIREN ACTIVE"
         : "REMOTE WATCH PULSE ACTIVE";
 
-      if (!state.audioUnlocked) {
-        btn.textContent = "Click to Hear Siren";
-        btn.classList.add("active");
-        return;
-      }
-
-      btn.textContent = "Siren Audio Armed";
-      btn.classList.remove("active");
-
       if (!state.sirenTimer) {
         let step = 0;
         const tick = () => {
@@ -1004,22 +993,6 @@
         state.sirenTimer = setInterval(tick, mode === "evac" ? 460 : 750);
       }
     }
-
-    document.getElementById("remoteSirenAudioBtn").addEventListener("click", async () => {
-      state.audioUnlocked = true;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) {
-        if (!state.audioCtx) state.audioCtx = new AudioCtx();
-        if (state.audioCtx.state === "suspended") {
-          await state.audioCtx.resume();
-        }
-      }
-      if (state.sirenTimer) {
-        clearInterval(state.sirenTimer);
-        state.sirenTimer = null;
-      }
-      syncRemoteSirenPlayback();
-    });
 
     function loadLocalState() {
       try {
