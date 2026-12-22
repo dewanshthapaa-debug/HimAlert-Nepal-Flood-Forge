@@ -3,548 +3,560 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HimAlert Nepal — Operator Admin Panel</title>
+  <title>HimAlert Nepal — Water, Glaciers & Disaster Early Warning</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-0: #050914;
-      --bg-1: #0b1326;
-      --card: rgba(15, 25, 48, 0.82);
-      --card-border: rgba(148, 163, 184, 0.2);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0b1220;
+      --surface: #121c30;
+      --surface-2: #18253f;
+      --text: #eef3fb;
+      --muted: #9fb0cb;
+      --border: #263757;
+      --ok: #16a34a;
+      --watch: #d97706;
+      --crit: #dc2626;
       --accent: #38bdf8;
-      --accent-2: #2dd4bf;
-      --warn: #f59e0b;
-      --crit: #ef4444;
-      --ok: #22c55e;
-      --radius: 16px;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.14), transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(239, 68, 68, 0.12), transparent 42%),
-        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
       line-height: 1.5;
-      padding-bottom: 48px;
     }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 16px 0;
-    }
-
-    header.topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(14px);
-      border-radius: var(--radius);
-      padding: 14px 18px;
-      margin-bottom: 16px;
-    }
-
-    .brand h1 { font-size: 1.3rem; letter-spacing: -0.02em; }
-    .brand .sub { font-size: 0.84rem; color: var(--muted); }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    select, button, input {
-      font-family: inherit;
-      color: var(--text);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--card-border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover {
-      border-color: rgba(56, 189, 248, 0.55);
-      background: rgba(30, 41, 59, 0.95);
-    }
-
-    button:active { transform: scale(0.98); }
-
-    button.primary {
-      background: linear-gradient(135deg, #0284c7, #0d9488);
-      border: none;
-      font-weight: 600;
-    }
-
-    button.warn-btn {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fde68a;
-      font-weight: 600;
-    }
-
-    button.crit-btn {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: rgba(239, 68, 68, 0.6);
-      color: #fca5a5;
-      font-weight: 600;
-    }
-
-    button.ok-btn {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(34, 197, 94, 0.5);
-      color: #bbf7d0;
-      font-weight: 600;
-    }
-
-    .public-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
+    .official-strip {
+      background: #0f2942;
+      border-bottom: 1px solid #1e4976;
+      padding: 8px 16px;
       font-size: 0.85rem;
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.1);
-      padding: 7px 11px;
-      border-radius: 10px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(12px);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-
-    @media (max-width: 860px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-
-    .grid-2 .card { margin-bottom: 0; }
-
-    .card-header {
+      color: #dbeafe;
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
     }
-
-    .card-header h2 { font-size: 1.05rem; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
-
-    .lock-box {
-      max-width: 440px;
-      margin: 48px auto;
-      text-align: center;
+    .alert-banner {
+      display: none;
+      background: var(--crit);
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 2px solid #fca5a5;
+      animation: pulseAlert 1.4s infinite alternate;
     }
-
-    .lock-box input {
-      width: 100%;
-      margin: 12px 0;
-      text-align: center;
-      font-size: 1.1rem;
-      letter-spacing: 0.15em;
+    .alert-banner.active { display: block; }
+    .alert-banner.watch {
+      display: block;
+      background: #92400e;
+      border-bottom-color: #fcd34d;
+      animation: none;
     }
-
-    .btn-group {
+    @keyframes pulseAlert {
+      from { background: #b91c1c; }
+      to { background: #dc2626; }
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 1.45rem; letter-spacing: -0.01em; }
+    .brand p { color: var(--muted); font-size: 0.9rem; }
+    .controls-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 8px;
+      align-items: center;
     }
-
+    button, select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+    .status-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card h2, .card h3 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric { font-size: 1.4rem; font-weight: 700; }
     .badge {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       font-weight: 700;
-      text-transform: uppercase;
+      margin-top: 6px;
     }
-
-    .badge.normal { background: rgba(34, 197, 94, 0.18); color: #86efac; }
-    .badge.watch { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
-    .badge.critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-
-    .list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 340px;
-      overflow-y: auto;
+    .b-ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #16a34a; }
+    .b-watch { background: rgba(217, 119, 6, 0.2); color: #fbbf24; border: 1px solid #d97706; }
+    .b-crit { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border: 1px solid #ef4444; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-
-    .item-row {
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.15);
-      border-radius: 12px;
+    #map { height: 300px; border-radius: 8px; }
+    .msg-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
       padding: 10px 12px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+    .msg-box.ne { border-left-color: #fbbf24; }
+    .ack-list { list-style: none; margin-top: 8px; display: grid; gap: 8px; }
+    .ack-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      font-size: 0.86rem;
     }
+    .small-note { color: var(--muted); font-size: 0.8rem; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="topbar">
-      <div class="brand">
-        <h1 id="adminTitle">HimAlert Nepal — Operator Admin Panel</h1>
-        <div class="sub">Team Flood Forge · Surge Controls, Siren Simulation &amp; Request Triage</div>
+  <div class="official-strip">
+    <div><strong>Official Warning Authority:</strong> Department of Hydrology and Meteorology (DHM) — Toll-Free <strong>1155</strong></div>
+    <div>Prototype Decision-Support View • Always verify official DHM advisories</div>
+  </div>
+
+  <div id="alertBanner" class="alert-banner" role="alert" aria-live="assertive">
+    <div style="max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+      <div>
+        <strong id="bannerTitle">URGENT FLOOD / GLACIAL SURGE WARNING</strong>
+        <div id="bannerBody" style="font-size:0.92rem;margin-top:2px;">Move away from riverbanks to higher ground immediately and coordinate with local ward focal points and DHM (1155).</div>
       </div>
-      <div class="controls-row">
-        <span id="syncStatus" class="muted">Realtime Sync: Connecting...</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="stopSoundBtn" type="button">Mute Siren</button>
+        <button id="ackCurrentBtn" class="primary" type="button">Acknowledge Alert</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 id="appTitle">HimAlert Nepal</h1>
+        <p id="appSubtitle">Water, Glaciers & Disaster Early Warning — Community & Ward Readiness View</p>
+      </div>
+      <div class="controls-bar">
+        <select id="basinSelect" aria-label="Select River Basin">
+          <option value="dudhkoshi">Dudhkoshi Basin (Solukhumbu / Downstream)</option>
+          <option value="bhotekoshi">Bhotekoshi Basin (Sindhupalchok Corridor)</option>
+          <option value="seti">Seti Gandaki Basin (Pokhara / Kaski)</option>
+        </select>
+        <button id="notifyBtn" class="primary" type="button">Enable Browser Notifications</button>
+        <button id="syncBtn" type="button">Sync Live Rain</button>
         <button id="langBtn" type="button">नेपाली / EN</button>
-        <a class="public-link" href="index.html">Public View (index.html)</a>
       </div>
     </header>
 
-    <section id="lockScreen" class="card lock-box">
-      <h2 id="lockHeading">Operator PIN Verification</h2>
-      <p class="muted" style="margin-top: 6px;">Enter the demo operator PIN (<code>1234</code>) to unlock surge controls, siren simulations, and triage actions.</p>
-      <input id="pinInput" type="password" maxlength="8" placeholder="••••" aria-label="Operator PIN" />
-      <button id="unlockBtn" class="primary" style="width: 100%;" type="button">Unlock Operator Console</button>
-      <div id="pinError" class="muted" style="color: #fca5a5; margin-top: 8px; min-height: 20px;"></div>
-    </section>
+    <div class="status-row">
+      <div class="card">
+        <h2>Alert Level</h2>
+        <div id="alertLevelText" class="metric">NORMAL</div>
+        <span id="alertBadge" class="badge b-ok">Baseline Monitoring</span>
+        <div id="alertActionHint" class="small-note">No urgent evacuation triggered. Stay aware of upstream weather.</div>
+      </div>
+      <div class="card">
+        <h2>River Discharge</h2>
+        <div id="dischargeVal" class="metric">142 m³/s</div>
+        <div id="rainVal" class="small-note">Upstream Rain (24h): 6.4 mm (Open-Meteo)</div>
+      </div>
+      <div class="card">
+        <h2>Sensor & Data Confidence</h2>
+        <div id="confidenceVal" class="metric">HIGH (94%)</div>
+        <div id="sensorStatusText" class="small-note">Hydro-station & glacial lake telemetry online</div>
+      </div>
+      <div class="card">
+        <h2>Last Sync</h2>
+        <div id="lastSyncVal" class="metric">Just now</div>
+        <div id="modeNote" class="small-note">Firebase Realtime Database sync + local fallback</div>
+      </div>
+    </div>
 
-    <main id="adminConsole" style="display: none;">
-      <div class="grid-2">
-        <section class="card">
-          <div class="card-header">
-            <h2 id="surgeHeading">Surge Simulation &amp; Alert Level</h2>
-            <span id="currentSurgeBadge" class="badge normal">NORMAL</span>
-          </div>
-          <p class="muted">Updates basin alert severity and syncs to <code>/surge.json</code> in Firebase Realtime Database and <code>localStorage</code>.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Basin & Monitoring Station Map</h3>
+        <div id="map"></div>
+        <div class="small-note">Marker color reflects active basin alert state.</div>
+      </div>
+      <div class="card">
+        <h3>Discharge Trend (Last 12 Steps)</h3>
+        <canvas id="flowChart" height="175"></canvas>
+        <div class="small-note">Shows baseline discharge and simulated/observed surge spikes.</div>
+      </div>
+    </div>
 
-          <div class="btn-group" style="margin-top: 12px;">
-            <button id="btnSetNormal" class="ok-btn" type="button">Set Normal</button>
-            <button id="btnSetWatch" class="warn-btn" type="button">Trigger Watch</button>
-            <button id="btnSetCritical" class="crit-btn" type="button">Trigger Critical Surge</button>
-          </div>
-
-          <div style="margin-top: 12px;">
-            <label for="surgeNoteInput" class="muted" style="display: block; margin-bottom: 4px;">Operator Dispatch Note</label>
-            <div style="display: flex; gap: 8px;">
-              <input id="surgeNoteInput" type="text" style="flex: 1;" placeholder="e.g., High rainfall reported upstream; prepare shelters" />
-              <button id="saveNoteBtn" class="primary" type="button">Sync Note</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-header">
-            <h2 id="sirenHeading">Web Audio API Siren Simulation</h2>
-            <span id="sirenStateLabel" class="muted">Siren Idle</span>
-          </div>
-          <p class="muted">Synthesizes evacuation and watch tones locally using the browser Web Audio API for operator drills.</p>
-
-          <div class="btn-group" style="margin-top: 12px;">
-            <button id="btnWatchSiren" class="warn-btn" type="button">Play Watch Pulse</button>
-            <button id="btnEvacSiren" class="crit-btn" type="button">Play Evacuation Siren</button>
-            <button id="btnStopSiren" type="button">Stop Siren</button>
-          </div>
-        </section>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Bilingual Alert Dispatch Preview (SMS / Bulletin Format)</h3>
+        <div class="msg-box">
+          <strong>English:</strong> <span id="msgEn">NORMAL: River flow and upstream rain are within seasonal baseline for Dudhkoshi. Official warnings: DHM 1155.</span>
+        </div>
+        <div class="msg-box ne">
+          <strong>नेपाली:</strong> <span id="msgNe">सामान्य: दुधकोशी नदीको बहाव र माथिल्लो तटीय वर्षा सामान्य अवस्थामा छ। आधिकारिक चेतावनीका लागि DHM ११५५ मा सम्पर्क गर्नुहोस्।</span>
+        </div>
+        <div class="small-note">Note: Tap a button on this device to unlock browser audio, and keep volume up. Browsers cannot override Silent/Do Not Disturb modes.</div>
       </div>
 
-      <section class="card" style="margin-top: 16px;">
-        <div class="card-header">
-          <h2 id="triageHeading">Emergency &amp; Rescue Request Triage</h2>
-          <button id="refreshBtn" type="button">Refresh From Firebase</button>
-        </div>
-        <div id="adminRequestList" class="list-stack"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-header">
-          <h2 id="natureAdminHeading">Nature Impact Reports</h2>
-          <span id="natureCountBadge" class="muted">0 reports</span>
-        </div>
-        <div id="adminNatureList" class="list-stack"></div>
-      </section>
-    </main>
+      <div class="card">
+        <h3>Ward & Local Post Acknowledgments</h3>
+        <ul id="ackList" class="ack-list"></ul>
+        <div class="small-note">Acknowledgments sync to Firebase and fall back to local storage if offline.</div>
+      </div>
+    </div>
   </div>
 
   <script>
-    const FIREBASE_DB_URL = "https://himalert-nepal-default-rtdb.firebaseio.com";
-    const FIREBASE_CONSOLE_URL = "https://console.firebase.google.com/project/himalert-nepal/database/himalert-nepal-default-rtdb/data/~2F";
-    const DEMO_PIN = "1234";
+    const FIREBASE_DB_BASE = "https://him-alert-default-rtdb.firebaseio.com";
+    const FIREBASE_STATE_URL = `${FIREBASE_DB_BASE}/himalert_state.json`;
 
-    const STORAGE_KEYS = {
-      requests: "floodforge_requests_v1",
-      nature: "floodforge_nature_v1",
-      surge: "floodforge_surge_state_v1"
+    const BASINS = {
+      dudhkoshi: {
+        name: "Dudhkoshi Basin",
+        coords: [27.68, 86.72],
+        baseFlow: 142,
+        rain: 6.4,
+        wards: ["Ward 4 Riverbank Post", "Khumbu Lower Relay", "School Evacuation Point A"]
+      },
+      bhotekoshi: {
+        name: "Bhotekoshi Basin",
+        coords: [27.88, 85.91],
+        baseFlow: 118,
+        rain: 9.1,
+        wards: ["Tatopani Highway Check", "Barhabise Ward Desk", "Lamosangu Relief Hub"]
+      },
+      seti: {
+        name: "Seti Gandaki Basin",
+        coords: [28.26, 83.99],
+        baseFlow: 165,
+        rain: 4.8,
+        wards: ["Kharapani Gauge Watch", "Hemja Floodplain Desk", "Ward 19 Community Hall"]
+      }
     };
 
-    const state = {
-      lang: "en",
-      surge: { level: "normal", note: "" },
-      requests: [],
-      nature: [],
-      audioCtx: null,
-      sirenTimer: null
-    };
+    const STORAGE_KEY = "himalert_public_state_v1";
+    let langNepali = false;
+    let audioCtx = null;
+    let sirenInterval = null;
+    let map, marker, flowChart;
 
-    function loadLocal() {
-      try {
-        const s = JSON.parse(localStorage.getItem(STORAGE_KEYS.surge) || "null");
-        if (s && s.level) state.surge = s;
-      } catch (_) {}
-      try {
-        const r = JSON.parse(localStorage.getItem(STORAGE_KEYS.requests) || "null");
-        if (Array.isArray(r)) state.requests = r;
-      } catch (_) {}
-      try {
-        const n = JSON.parse(localStorage.getItem(STORAGE_KEYS.nature) || "null");
-        if (Array.isArray(n)) state.nature = n;
-      } catch (_) {}
+    function defaultState() {
+      return {
+        basin: "dudhkoshi",
+        level: "normal",
+        sensorOnline: true,
+        customEn: "",
+        customNe: "",
+        updatedAt: Date.now(),
+        acks: {}
+      };
     }
 
-    function saveLocal() {
+    function loadState() {
       try {
-        localStorage.setItem(STORAGE_KEYS.surge, JSON.stringify(state.surge));
-        localStorage.setItem(STORAGE_KEYS.requests, JSON.stringify(state.requests));
-        localStorage.setItem(STORAGE_KEYS.nature, JSON.stringify(state.nature));
-      } catch (_) {}
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
     }
 
-    async function pushPath(path, data) {
-      saveLocal();
-      const statusEl = document.getElementById("syncStatus");
-      if (!FIREBASE_DB_URL) return;
+    function saveState(st) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(st));
+    }
+
+    async function pushCloudState(st) {
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+        await fetch(FIREBASE_STATE_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
+          body: JSON.stringify(st)
         });
-        statusEl.textContent = res.ok ? "Realtime Sync: Connected" : "Realtime Sync: Local Fallback";
-      } catch (_) {
-        statusEl.textContent = "Realtime Sync: Local Fallback";
+      } catch {
+        // Ignore network errors and keep local state
       }
     }
 
-    async function pullAll() {
-      const statusEl = document.getElementById("syncStatus");
-      if (!FIREBASE_DB_URL) {
-        statusEl.textContent = "Realtime Sync: Local Fallback";
-        renderSurge();
-        renderAdminRequests();
-        renderAdminNature();
-        return;
-      }
+    let state = loadState();
+    let prevLevel = state.level;
+
+    function unlockAudio() {
       try {
-        const [surgeRes, reqRes, natRes] = await Promise.all([
-          fetch(`${FIREBASE_DB_URL}/surge.json`),
-          fetch(`${FIREBASE_DB_URL}/requests.json`),
-          fetch(`${FIREBASE_DB_URL}/nature.json`)
-        ]);
-        if (surgeRes.ok) {
-          const s = await surgeRes.json();
-          if (s && s.level) state.surge = s;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = audioCtx || new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
         }
-        if (reqRes.ok) {
-          const r = await reqRes.json();
-          if (Array.isArray(r)) state.requests = r;
-          else if (r && typeof r === "object") state.requests = Object.values(r);
-        }
-        if (natRes.ok) {
-          const n = await natRes.json();
-          if (Array.isArray(n)) state.nature = n;
-          else if (n && typeof n === "object") state.nature = Object.values(n);
-        }
-        saveLocal();
-        statusEl.textContent = "Realtime Sync: Connected";
-      } catch (_) {
-        statusEl.textContent = "Realtime Sync: Local Fallback";
-      }
-      renderSurge();
-      renderAdminRequests();
-      renderAdminNature();
-    }
-
-    function renderSurge() {
-      const badge = document.getElementById("currentSurgeBadge");
-      const noteInput = document.getElementById("surgeNoteInput");
-      const lvl = state.surge.level || "normal";
-      badge.className = `badge ${lvl}`;
-      badge.textContent = lvl.toUpperCase();
-      if (document.activeElement !== noteInput) {
-        noteInput.value = state.surge.note || "";
+      } catch (e) {
+        console.warn("Audio unlock skipped:", e);
       }
     }
 
-    async function setSurgeLevel(level) {
-      state.surge = {
-        level,
-        note: document.getElementById("surgeNoteInput").value.trim() || state.surge.note || ""
-      };
-      renderSurge();
-      await pushPath("surge", state.surge);
+    function startSiren() {
+      stopSiren();
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = audioCtx || new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        let high = true;
+        const playTone = () => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(high ? 780 : 540, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.46);
+          high = !high;
+        };
+        playTone();
+        sirenInterval = setInterval(playTone, 550);
+      } catch (e) {
+        console.warn("Audio blocked or unavailable:", e);
+      }
     }
 
     function stopSiren() {
-      if (state.sirenTimer) {
-        clearInterval(state.sirenTimer);
-        state.sirenTimer = null;
+      if (sirenInterval) {
+        clearInterval(sirenInterval);
+        sirenInterval = null;
       }
-      document.getElementById("sirenStateLabel").textContent = "Siren Idle";
     }
 
-    function playTone(freq, durationSec, type = "sawtooth") {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!state.audioCtx) state.audioCtx = new AudioCtx();
-      const osc = state.audioCtx.createOscillator();
-      const gain = state.audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.08, state.audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + durationSec);
-      osc.connect(gain);
-      gain.connect(state.audioCtx.destination);
-      osc.start();
-      osc.stop(state.audioCtx.currentTime + durationSec);
+    async function requestNotificationPermission() {
+      unlockAudio();
+      if (!("Notification" in window)) {
+        alert("Browser notifications are not supported on this browser.");
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        new Notification("HimAlert Nepal Alerts Active", {
+          body: "You will receive high-priority hazard notifications when warnings trigger."
+        });
+      }
     }
 
-    function startSiren(mode) {
-      stopSiren();
-      document.getElementById("sirenStateLabel").textContent =
-        mode === "evac" ? "Playing Evacuation Siren" : "Playing Watch Pulse";
-      let step = 0;
-      const tick = () => {
-        if (mode === "evac") {
-          playTone(step % 2 === 0 ? 740 : 520, 0.42, "sawtooth");
-        } else {
-          playTone(580, 0.28, "sine");
+    function triggerBrowserNotification(title, body) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification(title, {
+            body,
+            requireInteraction: true,
+            tag: "himalert-urgent"
+          });
+        } catch (e) {
+          console.warn("Notification error:", e);
         }
-        step += 1;
-      };
-      tick();
-      state.sirenTimer = setInterval(tick, mode === "evac" ? 460 : 750);
-    }
-
-    async function updateRequestStatus(index, nextStatus) {
-      if (!state.requests[index]) return;
-      state.requests[index].status = nextStatus;
-      renderAdminRequests();
-      await pushPath("requests", state.requests);
-    }
-
-    function renderAdminRequests() {
-      const list = document.getElementById("adminRequestList");
-      if (!state.requests.length) {
-        list.innerHTML = `<div class="muted">No emergency requests in queue yet.</div>`;
-        return;
       }
-      list.innerHTML = state.requests.map((r, idx) => `
-        <div class="item-row">
-          <div>
-            <span class="badge ${r.category === "SOS" ? "critical" : "watch"}">${r.category}</span>
-            <strong style="margin-left: 6px;">${r.location}</strong>
-            <div class="muted">${r.people} · Need: ${r.need}</div>
-            <div style="font-size: 0.78rem; color: #5eead4;">Status: ${r.status || "Pending Triage"}</div>
-          </div>
-          <div class="btn-group" style="margin-top: 0;">
-            <button class="warn-btn" type="button" onclick="updateRequestStatus(${idx}, 'Dispatched')">Dispatch</button>
-            <button class="ok-btn" type="button" onclick="updateRequestStatus(${idx}, 'Resolved')">Resolve</button>
-          </div>
-        </div>
-      `).join("");
     }
 
-    function renderAdminNature() {
-      const list = document.getElementById("adminNatureList");
-      document.getElementById("natureCountBadge").textContent = `${state.nature.length} reports`;
-      if (!state.nature.length) {
-        list.innerHTML = `<div class="muted">No nature impact reports logged yet.</div>`;
-        return;
+    async function fetchLiveRain() {
+      const b = BASINS[state.basin];
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${b.coords[0]}&longitude=${b.coords[1]}&current=precipitation&timezone=auto`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Network response not ok");
+        const data = await res.json();
+        const precip = data?.current?.precipitation;
+        if (typeof precip === "number") {
+          b.rain = precip;
+        }
+      } catch {
+        // Keep fallback rain value cleanly when offline
       }
-      list.innerHTML = state.nature.map(n => `
-        <div class="item-row">
-          <div>
-            <span class="badge watch">${n.domain}</span>
-            <strong style="margin-left: 6px;">${n.area}</strong>
-            <div class="muted">${n.notes}</div>
-          </div>
-          <span class="muted">${n.aiClass || ""}</span>
-        </div>
-      `).join("");
+      state.updatedAt = Date.now();
+      saveState(state);
+      render();
     }
 
-    document.getElementById("unlockBtn").addEventListener("click", () => {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === DEMO_PIN) {
-        document.getElementById("lockScreen").style.display = "none";
-        document.getElementById("adminConsole").style.display = "block";
-        document.getElementById("pinError").textContent = "";
-        pullAll();
+    function applyIncomingState(nextObj) {
+      if (!nextObj || typeof nextObj !== "object") return;
+      const merged = { ...defaultState(), ...nextObj };
+      const changed =
+        merged.updatedAt !== state.updatedAt ||
+        merged.level !== state.level ||
+        merged.basin !== state.basin ||
+        merged.sensorOnline !== state.sensorOnline ||
+        merged.customEn !== state.customEn ||
+        merged.customNe !== state.customNe;
+      if (!changed) return;
+
+      const wasCritical = state.level === "critical";
+      state = merged;
+      saveState(state);
+      render();
+
+      if (state.level === "critical" && !wasCritical) {
+        startSiren();
+        triggerBrowserNotification(
+          `URGENT SURGE — ${BASINS[state.basin].name}`,
+          document.getElementById("msgEn").textContent
+        );
+      }
+      prevLevel = state.level;
+    }
+
+    async function pollFirebaseState() {
+      try {
+        const res = await fetch(`${FIREBASE_STATE_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && typeof remote.updatedAt === "number" && remote.updatedAt >= state.updatedAt) {
+          applyIncomingState(remote);
+        }
+      } catch {
+        // Keep working with local state when offline
+      }
+    }
+
+    function initMapAndChart() {
+      const b = BASINS[state.basin];
+      map = L.map("map").setView(b.coords, 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+      marker = L.circleMarker(b.coords, {
+        radius: 11,
+        color: "#ffffff",
+        weight: 2,
+        fillColor: "#16a34a",
+        fillOpacity: 0.9
+      }).addTo(map).bindPopup(b.name);
+
+      const ctx = document.getElementById("flowChart").getContext("2d");
+      flowChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: ["T-11", "T-10", "T-9", "T-8", "T-7", "T-6", "T-5", "T-4", "T-3", "T-2", "T-1", "Now"],
+          datasets: [{
+            label: "Discharge (m³/s)",
+            data: Array(12).fill(b.baseFlow),
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.15)",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#eef3fb" } } },
+          scales: {
+            x: { ticks: { color: "#9fb0cb" }, grid: { color: "#263757" } },
+            y: { ticks: { color: "#9fb0cb" }, grid: { color: "#263757" } }
+          }
+        }
+      });
+    }
+
+    function render() {
+      const b = BASINS[state.basin];
+      document.getElementById("basinSelect").value = state.basin;
+
+      const banner = document.getElementById("alertBanner");
+      banner.className = "alert-banner";
+
+      const levelText = document.getElementById("alertLevelText");
+      const badge = document.getElementById("alertBadge");
+      const hint = document.getElementById("alertActionHint");
+
+      let flow = b.baseFlow;
+      let color = "#16a34a";
+
+      if (state.level === "watch") {
+        flow = Math.round(b.baseFlow * 1.45);
+        color = "#d97706";
+        levelText.textContent = "WATCH";
+        badge.className = "badge b-watch";
+        badge.textContent = "Elevated Upstream Risk";
+        hint.textContent = "Monitor river levels closely, prepare evacuation routes, and check DHM (1155).";
+        banner.classList.add("watch");
+        document.getElementById("bannerTitle").textContent = `FLOOD / GLACIAL WATCH — ${b.name.toUpperCase()}`;
+        document.getElementById("bannerBody").textContent = "Rising upstream discharge detected. Local focal points should stay on standby and verify DHM (1155).";
+        stopSiren();
+      } else if (state.level === "critical") {
+        flow = Math.round(b.baseFlow * 2.6);
+        color = "#dc2626";
+        levelText.textContent = "CRITICAL SURGE";
+        badge.className = "badge b-crit";
+        badge.textContent = "Urgent Evacuation Advisory";
+        hint.textContent = "Move away from riverbanks to higher ground immediately. Coordinate with ward & DHM (1155).";
+        banner.classList.add("active");
+        document.getElementById("bannerTitle").textContent = `URGENT SURGE WARNING — ${b.name.toUpperCase()}`;
+        document.getElementById("bannerBody").textContent = "Rapid river rise / glacial hazard alert active. Move to designated higher ground now and call DHM 1155 for official updates.";
       } else {
-        document.getElementById("pinError").textContent = "Invalid PIN. Use demo PIN 1234.";
+        levelText.textContent = "NORMAL";
+        badge.className = "badge b-ok";
+        badge.textContent = "Baseline Monitoring";
+        hint.textContent = "No urgent evacuation triggered. Stay aware of upstream weather.";
+        stopSiren();
       }
-    });
 
-    document.getElementById("pinInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") document.getElementById("unlockBtn").click();
-    });
+      document.getElementById("dischargeVal").textContent = `${flow} m³/s`;
+      document.getElementById("rainVal").textContent = `Upstream Rain: ${b.rain} mm`;
 
-    document.getElementById("btnSetNormal").addEventListener("click", () => setSurgeLevel("normal"));
-    document.getElementById("btnSetWatch").addEventListener("click", () => setSurgeLevel("watch"));
-    document.getElementById("btnSetCritical").addEventListener("click", () => setSurgeLevel("critical"));
-    document.getElementById("saveNoteBtn").addEventListener("click", () => setSurgeLevel(state.surge.level || "normal"));
+      const confEl = document.getElementById("confidenceVal");
+      const sensEl = document.getElementById("sensorStatusText");
+      if (state.sensorOnline) {
+        confEl.textContent = state.level === "critical" ? "HIGH (89%)" : "HIGH (94%)";
+        sensEl.textContent = "Telemetry stations online • Cross-check DHM (1155)";
+      } else {
+        confEl.textContent = "DEGRADED (48%)";
+        sensEl.textContent = "WARNING: Upstream sensor/gauge gap — confidence lowered, do not assume all-clear";
+      }
 
-    document.getElementById("btnWatchSiren").addEventListener("click", () => startSiren("watch"));
-    document.getElementById("btnEvacSiren").addEventListener("click", () => startSiren("evac"));
-    document.getElementById("btnStopSiren").addEventListener("click", stopSiren);
-    document.getElementById("refreshBtn").addEventListener("click", pullAll);
+      document.getElementById("lastSyncVal").textContent = new Date(state.updatedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-    document.getElementById("langBtn").addEventListener("click", () => {
-      state.lang = state.lang === "en" ? "ne" : "en";
-      const isNe = state.lang === "ne";
-      document.getElementById("adminTitle").textContent = isNe
-        ? "हिमअलर्ट नेपाल — अपरेटर एडमिन प्यानल"
-        : "HimAlert Nepal — Operator Admin Panel";
-      document.getElementById("surgeHeading").textContent = isNe
-        ? "सर्ज सिमुलेसन तथा सतर्कता स्तर"
-        : "Surge Simulation & Alert Level";
-      document.getElementById("sirenHeading").textContent = isNe
-        ? "वेब अडियो साइरन सिमुलेसन"
-        : "Web Audio API Siren Simulation";
-      document.getElementById("triageHeading").textContent = isNe
-        ? "आपतकालीन तथा उद्धार अनुरोध व्यवस्थापन"
-        : "Emergency & Rescue Request Triage";
-    });
-
-    loadLocal();
-  </script>
-</body>
-</html>
+      const defaultEn = state.level === "critical"
+        ? `URGENT (${b.name}): Rapid discharge surge (${flow} m³/s). Move to higher ground now. Official authority: DHM 1155.`
