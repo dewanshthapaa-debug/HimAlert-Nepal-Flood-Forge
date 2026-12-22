@@ -524,8 +524,8 @@
 
     <section id="sirenBanner" class="siren-banner" role="alert" aria-live="assertive">
       <div>
-        <span class="badge critical" id="sirenBadge">SIREN ACTIVE</span>
-        <strong id="sirenBannerText" style="margin-left: 8px;">Operator siren broadcast active.</strong>
+        <span class="badge critical" id="sirenBadge">DANGER WARNING ⚠️</span>
+        <strong id="sirenBannerText" style="margin-left: 8px;">IT IS ADVISED TO MOVE TO A SAFER PLACE IF YOU LIVE NEAR BANKS OF RIVER.</strong>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
         <span id="remoteSirenStatus" class="muted"></span>
@@ -973,8 +973,8 @@
       const mode = state.siren.mode === "evac" ? "evac" : "watch";
       banner.classList.add("visible");
       bannerText.textContent = mode === "evac"
-        ? "Evacuation siren broadcast active from operator panel."
-        : "Watch pulse siren broadcast active from operator panel.";
+        ? "IT IS ADVISED TO MOVE TO A SAFER PLACE IF YOU LIVE NEAR BANKS OF RIVER."
+        : "IT IS ADVISED TO MOVE TO A SAFER PLACE IF YOU LIVE NEAR BANKS OF RIVER.";
       status.textContent = mode === "evac"
         ? "REMOTE EVACUATION SIREN ACTIVE"
         : "REMOTE WATCH PULSE ACTIVE";
@@ -1877,3 +1877,4 @@
   </script>
 </body>
 </html>
+
